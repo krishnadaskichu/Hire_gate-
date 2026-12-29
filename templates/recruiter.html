@@ -1,0 +1,3528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recruiter Portal — Acquarius Hire Gate</title>
+  <link rel="icon" type="image/png" href="/static/img/acquarius-logo.png" />
+  <link rel="stylesheet" href="/static/css/bento.css" />
+  <style>
+    .frame-brand .brand-wordmark {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      line-height: 1.12;
+      text-decoration: none;
+      color: inherit;
+      white-space: nowrap;
+    }
+    .frame-brand .brand-line-1 {
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+    .frame-brand .brand-line-2 {
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      opacity: 0.9;
+    }
+    .rank-item.clickable {
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.14s ease;
+    }
+    .rank-item.clickable:hover {
+      background: var(--ivory);
+      border-color: var(--amber);
+      transform: translateY(-1px);
+    }
+
+    .hero-teal {
+      position: relative;
+    }
+    .hero-brand-logo {
+      position: absolute;
+      top: 24px;
+      right: 28px;
+      width: 205px;
+      max-width: 40%;
+      height: auto;
+      object-fit: contain;
+      pointer-events: none;
+      user-select: none;
+      z-index: 2;
+    }
+    @media (max-width: 680px) {
+      .hero-brand-logo {
+        width: 130px;
+        top: 18px;
+        right: 18px;
+      }
+    }
+
+    .modal-wide { max-width: 780px; }
+    .eval-hero-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 16px 18px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #fde8d6 0%, #f8dec9 100%);
+      border: 1px solid rgba(242, 164, 98, 0.35);
+    }
+    .decision-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .decision-btn {
+      padding: 7px 13px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .decision-btn:hover { border-color: var(--amber); color: var(--amber); }
+    .decision-btn.active-PENDING { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); }
+    .decision-btn.active-SHORTLISTED { background: var(--teal-soft); border-color: var(--teal); color: var(--teal); }
+    .decision-btn.active-SELECTED { background: var(--sage-bg); border-color: var(--sage-text); color: var(--sage-text); }
+    .decision-btn.active-REJECTED { background: var(--rose-bg); border-color: var(--rose-text); color: var(--rose-text); }
+    .two-col-mini { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .bullet-list { margin: 6px 0 0; padding-left: 18px; font-size: 0.83rem; color: var(--ink-muted); line-height: 1.5; }
+    .qa-item {
+      background: var(--ivory);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+    }
+    .qa-item:last-child { margin-bottom: 0; }
+    .qa-answer {
+      margin: 8px 0;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+      white-space: pre-wrap;
+      color: var(--ink);
+    }
+    .qa-note { font-size: 0.78rem; color: var(--ink-muted); }
+
+    /* ---------- Role Pipeline Accordion View ---------- */
+    .role-title-link {
+      background: none;
+      border: none;
+      padding: 0;
+      margin: 0;
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      text-align: left;
+    }
+    .role-title-link:hover { color: var(--amber); text-decoration: underline; }
+    .pipeline-summary-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .cand-name-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: none;
+      border: none;
+      padding: 2px 0;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+    }
+    .cand-name-btn:hover { color: var(--amber); }
+    .cand-chev {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--ivory);
+      border: 1px solid var(--border-strong);
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      transition: transform 0.16s ease, background 0.16s ease;
+    }
+    .cand-name-btn.expanded .cand-chev {
+      transform: rotate(90deg);
+      background: var(--amber-soft);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+    .pipeline-main-row.is-expanded td {
+      background: var(--ivory);
+      border-bottom-color: transparent;
+    }
+    .accordion-row td {
+      background: var(--ivory);
+      padding: 0 18px 18px !important;
+      border-bottom: 2px solid var(--border-strong);
+    }
+    .accordion-panel {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 18px;
+      display: grid;
+      gap: 14px;
+    }
+    .accordion-action-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .btn-select-ok {
+      background: var(--sage-bg);
+      color: var(--sage-text);
+      border: 1px solid var(--sage-text);
+    }
+    .btn-select-ok:hover,
+    .btn-select-ok.is-active {
+      background: var(--sage-text);
+      color: #fff;
+    }
+    .btn-reject-no {
+      background: var(--rose-bg);
+      color: var(--rose-text);
+      border: 1px solid var(--rose-text);
+    }
+    .btn-reject-no:hover,
+    .btn-reject-no.is-active {
+      background: var(--rose-text);
+      color: #fff;
+    }
+    .resume-btn-group {
+      display: inline-flex;
+      gap: 6px;
+      flex-wrap: nowrap;
+      align-items: center;
+    }
+    .status-select {
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      outline: none;
+    }
+    .status-select option { background: #fff; color: #262320; font-weight: 600; }
+    .status-select.status-PENDING { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); }
+    .status-select.status-SHORTLISTED { background: var(--teal-soft); border-color: var(--teal); color: var(--teal); }
+    .status-select.status-SELECTED { background: var(--sage-bg); border-color: var(--sage-text); color: var(--sage-text); }
+    .status-select.status-REJECTED { background: var(--rose-bg); border-color: var(--rose-text); color: var(--rose-text); }
+
+    /* ---------- Email Outreach, Templates & Bulk Selection ---------- */
+    .tpl-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .tpl-tab-btn {
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .tpl-tab-btn:hover { border-color: var(--amber); color: var(--amber); }
+    .tpl-tab-btn.active {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #fff;
+      box-shadow: 0 6px 14px rgba(200, 75, 9, 0.22);
+    }
+    .chip-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .chip-btn {
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px dashed var(--border-strong);
+      background: var(--ivory);
+      color: var(--teal);
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .chip-btn:hover { border-color: var(--teal); background: var(--teal-soft); }
+    .preview-meta {
+      background: var(--ivory);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 13px;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      line-height: 1.5;
+      margin-bottom: 10px;
+      word-break: break-word;
+    }
+    .preview-frame {
+      width: 100%;
+      height: 290px;
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      background: #fff;
+    }
+    .preview-frame-sm { height: 220px; }
+    .bulk-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      border-radius: 14px;
+      background: var(--amber-soft);
+      border: 1px solid rgba(200, 75, 9, 0.25);
+    }
+    .row-check { width: 16px; height: 16px; accent-color: var(--amber); cursor: pointer; }
+    .import-result-box {
+      background: var(--ivory);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 0.82rem;
+      display: grid;
+      gap: 10px;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+    .import-issue-list {
+      margin: 4px 0 0;
+      padding-left: 18px;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+    @media (max-width: 680px) {
+      .two-col-mini { grid-template-columns: 1fr; }
+    }
+
+    /* ---------- Outreach Mail Bot ---------- */
+    .mail-bot-fab {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 9998;
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 18px;
+      background: #c84b09;
+      color: #fff;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+    }
+    .mail-bot-fab:hover {
+      background: #b14107;
+    }
+    .mail-bot-panel {
+      position: fixed;
+      right: 24px;
+      bottom: 78px;
+      width: 370px;
+      max-width: calc(100vw - 32px);
+      z-index: 9999;
+      display: none;
+      background: #fff;
+      border: 1px solid #e6ddd3;
+      border-radius: 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.18);
+      overflow: hidden;
+    }
+    .mail-bot-panel.is-open {
+      display: grid;
+    }
+    .mail-bot-head {
+      padding: 14px 16px;
+      background: #233b48;
+      color: #fff;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .mail-bot-body {
+      padding: 14px 16px;
+      display: grid;
+      gap: 10px;
+      font-size: 0.86rem;
+    }
+    .mail-bot-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .mail-bot-select {
+      flex: 1;
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid #d8cfc4;
+      border-radius: 10px;
+      background: #fff;
+      font-size: 0.85rem;
+      color: #1f1d1a;
+    }
+    .mail-bot-refresh {
+      padding: 9px 11px;
+      border: 1px solid #d8cfc4;
+      border-radius: 10px;
+      background: #faf6f1;
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: #233b48;
+      cursor: pointer;
+    }
+    .mail-bot-log {
+      max-height: 155px;
+      overflow-y: auto;
+      background: #faf6f1;
+      border: 1px solid #efe7dd;
+      border-radius: 12px;
+      padding: 10px;
+      display: grid;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: #3f3a35;
+      line-height: 1.4;
+    }
+    .mail-bot-actions {
+      display: grid;
+      gap: 8px;
+    }
+    .mail-bot-btn {
+      border: 1px solid #d8cfc4;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      background: #fff;
+    }
+    .mail-bot-btn.sel {
+      border-color: #3f5838;
+      color: #3f5838;
+      background: #eef5ec;
+    }
+    .mail-bot-btn.rej {
+      border-color: #a4303f;
+      color: #a4303f;
+      background: #fdf0f1;
+    }
+    .mail-bot-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body
+  data-user-role="{{ user_role }}"
+  data-company-id="{{ company_id }}"
+  data-company-name="{{ company_name }}"
+  data-user-id="{{ user_id }}"
+>
+  <div class="frame-outer">
+    <!-- Top Left Brand -->
+    <div class="frame-brand">
+      <a href="/recruiter" class="brand-wordmark">
+        <span class="brand-line-1">Acquarius</span>
+        <span class="brand-line-2">Hire Gate</span>
+      </a>
+    </div>
+
+    <!-- Slate Shell Top Navigation -->
+    <header class="shell-topbar">
+      <div class="top-left-group">
+        {% if user_role == "ADMIN" %}
+        <a href="/admin" class="shell-back-pill">‹ Admin</a>
+        {% else %}
+        <span class="company-badge-shell">{{ company_name or "Workspace" }}</span>
+        {% endif %}
+      </div>
+
+      <nav class="shell-nav" aria-label="Recruiter navigation">
+        <button class="shell-nav-btn active" data-tab="overview">Dashboard</button>
+        <button class="shell-nav-btn" data-tab="roles">Job Roles</button>
+        <button class="shell-nav-btn" data-tab="candidates">Candidates</button>
+        <button class="shell-nav-btn" data-tab="logs">Daily KPI</button>
+        <button class="shell-nav-btn" data-tab="emails">Emails</button>
+      </nav>
+
+      <div class="shell-right-group">
+        {% if user_role == "ADMIN" %}
+        <select id="adminCompanySwitch" class="company-switcher" title="Select company"></select>
+        {% endif %}
+        <div class="user-pill-shell">
+          <span class="avatar-mini">{{ user_initials }}</span>
+          <span>{{ user_id }}</span>
+        </div>
+        <button class="shell-back-pill" id="logoutBtn" title="Sign out">Exit</button>
+      </div>
+    </header>
+
+    <!-- Slim Left Rail -->
+    <aside class="shell-rail">
+      <button class="rail-btn active" data-tab="overview">
+        <span class="rail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
+        <span>Overview</span>
+      </button>
+      <button class="rail-btn" data-tab="roles">
+        <span class="rail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></span>
+        <span>Roles</span>
+      </button>
+      <button class="rail-btn" data-tab="candidates">
+        <span class="rail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+        <span>Scores</span>
+      </button>
+      <button class="rail-btn" data-tab="logs">
+        <span class="rail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span>
+        <span>KPIs</span>
+      </button>
+      <button class="rail-btn" data-tab="gate">
+        <span class="rail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+        <span>48h Gate</span>
+      </button>
+      <button class="rail-btn" data-tab="emails">
+        <span class="rail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></span>
+        <span>Emails</span>
+      </button>
+
+      <div class="rail-bottom">
+        <button class="rail-avatar-btn" id="openMyPwModal" title="Change password">{{ user_initials }}</button>
+      </div>
+    </aside>
+
+    <!-- Ivory Rounded Canvas -->
+    <main class="workspace-canvas">
+      <div id="noCompanyBanner" class="card hidden" style="text-align:center; padding:42px;">
+        <h2 style="margin:0 0 8px;">No company found yet</h2>
+        <p class="section-sub" style="margin-bottom:18px;">Onboard your first company in the Admin Portal before adding job roles and JDs.</p>
+        <a href="/admin" class="btn btn-primary">Go to Admin Portal →</a>
+      </div>
+
+      <!-- TAB 1: Overview -->
+      <section id="tab-overview" class="tab-panel active">
+        <div class="hero-grid">
+          <div class="hero-teal">
+            <div class="hero-teal-top">
+              <div class="hero-eyebrow" id="heroCompanyEyebrow">Applications today</div>
+              <div class="hero-big-num" id="heroAppliedToday">0</div>
+
+              <div class="hero-mini-stats">
+                <div class="hero-mini-row">
+                  <span class="hero-mini-icon">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+                  </span>
+                  <div>
+                    <div class="hero-mini-label">Open Roles</div>
+                    <div class="hero-mini-value" id="heroOpenRoles">0</div>
+                  </div>
+                </div>
+                <div class="hero-mini-row">
+                  <span class="hero-mini-icon">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                  </span>
+                  <div>
+                    <div class="hero-mini-label">Evaluated / Shortlisted</div>
+                    <div class="hero-mini-value" id="heroEvalShort">0 / 0</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <img
+              src="/static/img/acquarius-wordmark.png"
+              alt="Acquarius"
+              class="hero-brand-logo"
+            />
+
+            <svg class="hero-illustration" viewBox="0 0 260 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <ellipse cx="145" cy="202" rx="92" ry="10" fill="#262320" opacity="0.1"/>
+              <path d="M38 148H116M52 148V198M104 148V198" stroke="#262320" stroke-width="2" stroke-linecap="round"/>
+              <rect x="64" y="114" width="48" height="32" rx="4" fill="#FAF6F1" stroke="#262320" stroke-width="2"/>
+              <path d="M74 126H100M74 134H92" stroke="#2F7D8D" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="152" cy="66" r="15" fill="#FAF6F1" stroke="#262320" stroke-width="2"/>
+              <path d="M146 65C146 61 158 61 158 65" stroke="#262320" stroke-width="1.6" stroke-linecap="round"/>
+              <path d="M128 198L136 142M176 198L168 142" stroke="#262320" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M128 142C128 106 138 88 152 88C166 88 176 106 176 142Z" fill="#FAF6F1" stroke="#262320" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M132 104L114 116L99 112" stroke="#262320" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="96" cy="96" r="9" fill="#FCE8D8" stroke="#262320" stroke-width="1.6"/>
+              <path d="M214 198V172M214 172C206 160 209 148 219 144C225 154 222 166 214 172Z" stroke="#262320" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="202" y="182" width="24" height="20" rx="4" fill="#FCE8D8" stroke="#262320" stroke-width="2"/>
+            </svg>
+
+            <button class="hero-corner-btn" data-jump="roles">+ Create Job Role &rsaquo;</button>
+          </div>
+
+          <div class="hero-apricot">
+            <div>
+              <div class="apricot-top">
+                <div>
+                  <div class="apricot-title">Evaluation Rate</div>
+                  <div class="apricot-rate">
+                    <span id="heroRateValue">0</span><span style="font-size:1.45rem;">%</span>
+                    <span class="apricot-delta" id="heroRateDelta">live</span>
+                  </div>
+                </div>
+                <div class="gauge-wrap">
+                  <svg viewBox="0 0 100 100" width="96" height="96">
+                    <circle cx="50" cy="50" r="38" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="10"/>
+                    <circle id="gaugeArc" cx="50" cy="50" r="38" fill="none" stroke="#c84b09" stroke-width="10" stroke-linecap="round"
+                      stroke-dasharray="238.76" stroke-dashoffset="238.76" transform="rotate(-90 50 50)" style="transition:stroke-dashoffset 0.55s ease;"/>
+                    <circle cx="50" cy="50" r="5" fill="#f2a462"/>
+                  </svg>
+                </div>
+              </div>
+              <p class="apricot-copy" id="heroRateCopy">
+                Upload a JD and open a role to start tracking your <strong>48-hour AI interview</strong> completion rate.
+              </p>
+            </div>
+
+            <button type="button" class="apricot-cta-card" data-jump="logs" style="width:100%; text-align:left;">
+              <div class="apricot-cta-text">
+                Log today's KPI counts
+                <span class="apricot-cta-sub" id="heroTodaySub">Applied, attended &amp; rejected</span>
+              </div>
+              <span class="circle-arrow-btn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div class="bento-3">
+          <div>
+            <h3 class="section-heading">Daily KPI Activity <span class="badge badge-teal" id="weekLogTotal">0 logs</span></h3>
+            <div class="card">
+              <div class="kpi-card-top">
+                <div class="kpi-lead">
+                  <span class="teal-badge-sq">KPI</span>
+                  <div>
+                    <div class="display-num" style="font-size:1.3rem; font-weight:700; line-height:1.1;" id="kpiSevenDaySum">0</div>
+                    <div class="hint">Applied in last 7 days</div>
+                  </div>
+                </div>
+                <button class="btn btn-secondary btn-sm" data-jump="logs">Log +</button>
+              </div>
+              <div class="bar-chart" id="dailyBarChart"></div>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="section-heading">Job Roles <button class="btn btn-secondary btn-sm" data-jump="roles">View all</button></h3>
+            <div class="card" style="padding:14px;">
+              <div class="rank-list" id="topPerformersList" style="max-height:240px; overflow-y:auto;">
+                <div class="empty-state">Loading...</div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="section-heading">48h Gate Status <button class="btn btn-secondary btn-sm" data-jump="gate">Details</button></h3>
+            <div class="card">
+              <div id="gateMiniBreakdown">
+                <div class="empty-state">No staged candidates yet.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: Job Roles & Role-wise Candidates View -->
+      <section id="tab-roles" class="tab-panel">
+        <!-- Sub-view A: Roles Grid -->
+        <div id="rolesGridView">
+          <div class="section-header-bar">
+            <div>
+              <h1 class="section-title-lg">Job Roles &amp; JDs</h1>
+              <p class="section-sub">Select a job role to view its candidates, resumes, feedback, and Select/Reject controls.</p>
+            </div>
+            <div class="filter-bar">
+              <div class="search-pill">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="roleSearch" placeholder="Search job roles..." />
+              </div>
+            </div>
+          </div>
+
+          <div class="bento-split">
+            <div class="card">
+              <h3 class="section-heading" style="margin-bottom:14px;">Create New Role</h3>
+              <form id="roleCreateForm" class="form-stack">
+                <div class="field">
+                  <label class="label" for="roleTitle">Job Title</label>
+                  <input class="input" type="text" id="roleTitle" placeholder="e.g., AI Developer" minlength="2" required />
+                </div>
+
+                <div class="field">
+                  <label class="label" for="roleJdText">Job Description Text (optional)</label>
+                  <textarea class="textarea" id="roleJdText" placeholder="Paste key requirements, skills, and responsibilities..."></textarea>
+                </div>
+
+                <div class="field">
+                  <label class="label">Upload JD File (.pdf, .doc, .docx, .txt, .md)</label>
+                  <label class="file-drop" for="roleJdFile">
+                    <input type="file" id="roleJdFile" accept=".pdf,.doc,.docx,.txt,.md" />
+                    <strong id="roleJdFileLabel">Click to browse JD file</strong>
+                    <span>Max 10 MB • Auto-extracts .txt/.md content</span>
+                  </label>
+                </div>
+
+                <div class="field">
+                  <label class="label" for="roleQuestions">Custom Screening Questions (one per line)</label>
+                  <textarea class="textarea" id="roleQuestions" placeholder="What is your current notice period?&#10;Describe a production FastAPI project you shipped."></textarea>
+                </div>
+
+                <div style="display:flex; align-items:center; justify-content:space-between; padding:6px 0;">
+                  <label class="switch">
+                    <input type="checkbox" id="roleIsOpen" checked />
+                    <span class="switch-track"></span>
+                    <span>Accepting applications</span>
+                  </label>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full" id="createRoleBtn">Create Job Role →</button>
+              </form>
+            </div>
+
+            <div class="role-list" id="rolesListContainer">
+              <div class="card empty-state">Loading job roles...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-view B: Selected Role Candidates (Accordion Feedback + Select/Reject) -->
+        <div id="rolePipelineView" class="hidden">
+          <div class="section-header-bar">
+            <div>
+              <button type="button" class="btn btn-secondary btn-sm" id="backToRolesBtn" style="margin-bottom:10px;">← Back to Job Roles</button>
+              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <h1 class="section-title-lg" id="pipelineRoleTitle" style="margin:0;">Job Role</h1>
+                <span class="badge badge-ink" id="pipelineRoleState">—</span>
+              </div>
+              <p class="section-sub" id="pipelineCompanySub">Change status directly from the dropdown, or click any candidate's name to expand their 4-point feedback and highlights.</p>
+            </div>
+            <div class="filter-bar">
+              <div class="search-pill">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="pipelineSearch" placeholder="Search name, phone, email..." />
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="refreshPipelineBtn">Refresh</button>
+              <button type="button" class="btn btn-teal btn-sm" id="exportPipelineXlsxBtn">Export Excel ↓</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="exportPipelineCsvBtn">Export CSV ↓</button>
+            </div>
+          </div>
+
+          <div class="pipeline-summary-pills" id="pipelineCountPills"></div>
+
+          <div style="margin-bottom:14px;">
+            <div class="underline-tabs" id="pipelineStatusTabs">
+              <button class="utab active" data-pstatus="">All</button>
+              <button class="utab" data-pstatus="PENDING">Pending</button>
+              <button class="utab" data-pstatus="SELECTED">Selected</button>
+              <button class="utab" data-pstatus="REJECTED">Rejected</button>
+              <button class="utab" data-pstatus="SHORTLISTED">Shortlisted</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Phone</th>
+                    <th>Email ID</th>
+                    <th>Score</th>
+                    <th>Status</th>
+                    <th>Resume</th>
+                  </tr>
+                </thead>
+                <tbody id="pipelineTableBody">
+                  <tr><td colspan="6" class="empty-state">Select a job role to view candidates.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: Evaluated Candidates -->
+      <section id="tab-candidates" class="tab-panel">
+        <div class="section-header-bar">
+          <div>
+            <h1 class="section-title-lg">Evaluated Candidates</h1>
+            <p class="section-sub">Candidates appear here after completing their AI screening interview.</p>
+          </div>
+          <div class="filter-bar">
+            <select class="select" id="candRoleFilter">
+              <option value="">All roles</option>
+            </select>
+            <div class="search-pill">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" id="candSearch" placeholder="Find candidate..." />
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-bottom:16px;">
+          <div class="underline-tabs" id="candStatusTabs">
+            <button class="utab active" data-status="">All</button>
+            <button class="utab" data-status="PENDING">Pending</button>
+            <button class="utab" data-status="SHORTLISTED">Shortlisted</button>
+            <button class="utab" data-status="SELECTED">Selected</button>
+            <button class="utab" data-status="REJECTED">Rejected</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div id="candBulkBar" class="bulk-bar hidden">
+            <strong style="font-size:0.84rem;" id="candSelectedCount">0 selected</strong>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-secondary btn-sm" id="clearCandSelBtn">Clear</button>
+              <button type="button" class="btn btn-primary btn-sm" id="openCandBulkBtn">Bulk Email Selected →</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width:36px;"><input type="checkbox" class="row-check" id="selectAllCands" title="Select all visible" /></th>
+                  <th>Candidate</th>
+                  <th>Role</th>
+                  <th>AI Score</th>
+                  <th>Decision</th>
+                  <th>Completed</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="candidatesTableBody">
+                <tr><td colspan="7" class="empty-state">Loading candidates...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: Daily KPI Logs -->
+      <section id="tab-logs" class="tab-panel">
+        <div class="section-header-bar">
+          <div>
+            <h1 class="section-title-lg">Daily KPI Logs</h1>
+            <p class="section-sub">Track applied, attended, and rejected counts per role and date.</p>
+          </div>
+          <div class="filter-bar">
+            <select class="select" id="logFilterRole">
+              <option value="">All roles</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="bento-split">
+          <div class="card">
+            <h3 class="section-heading" style="margin-bottom:14px;">Save Daily Log</h3>
+            <form id="dailyLogForm" class="form-stack">
+              <div class="field">
+                <label class="label" for="logRoleId">Job Role</label>
+                <select class="select" id="logRoleId" required></select>
+              </div>
+              <div class="field">
+                <label class="label" for="logDate">Date</label>
+                <input class="input" type="date" id="logDate" required />
+              </div>
+              <div class="row-3-mini">
+                <div class="field">
+                  <label class="label" for="logApplied">Applied</label>
+                  <input class="input" type="number" id="logApplied" min="0" value="0" required />
+                </div>
+                <div class="field">
+                  <label class="label" for="logAttended">Attended</label>
+                  <input class="input" type="number" id="logAttended" min="0" value="0" required />
+                </div>
+                <div class="field">
+                  <label class="label" for="logRejected">Rejected</label>
+                  <input class="input" type="number" id="logRejected" min="0" value="0" required />
+                </div>
+              </div>
+
+              <div id="dynamicLogFields" class="form-stack"></div>
+
+              <div class="field">
+                <label class="label" for="logNotes">Notes (optional)</label>
+                <textarea class="textarea" id="logNotes" style="min-height:68px;" placeholder="Source notes, interview highlights..."></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-full">Save Daily Entry →</button>
+              <span class="hint">Saving the same Role + Date updates the existing entry automatically.</span>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3 class="section-heading">Log History</h3>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Role</th>
+                    <th>Applied</th>
+                    <th>Attended</th>
+                    <th>Rejected</th>
+                    <th>Notes</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="dailyLogsTableBody">
+                  <tr><td colspan="7" class="empty-state">Loading logs...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: 48h Staging Gate Summary & Live Applicants -->
+      <section id="tab-gate" class="tab-panel">
+        <div class="section-header-bar">
+          <div>
+            <h1 class="section-title-lg">48-Hour Gate</h1>
+            <p class="section-sub">Monitor active invite timers, bulk import applicants, download resumes, send emails, and grant +48h extensions.</p>
+          </div>
+          <div class="filter-bar">
+            <select class="select" id="gateRoleFilter">
+              <option value="">All roles</option>
+            </select>
+            <select class="select" id="gateStatusFilter">
+              <option value="">All statuses</option>
+              <option value="INVITED">Invited</option>
+              <option value="REMINDED">Reminded</option>
+              <option value="RESCHEDULE_REQUESTED">Reschedule Req.</option>
+              <option value="EXPIRED">Expired</option>
+              <option value="COMPLETED">Completed</option>
+            </select>
+            <button type="button" class="btn btn-primary btn-sm" id="openBulkImportBtn">+ Bulk Import</button>
+            <button class="btn btn-outline-amber btn-sm" id="sweepExpiredBtn">Sweep Expired</button>
+            <button class="btn btn-secondary btn-sm" id="reloadGateBtn">Refresh</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:20px;">
+          <h3 class="section-heading">Summary by Role</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Job Role</th>
+                  <th>Invited</th>
+                  <th>Reminded</th>
+                  <th>Completed</th>
+                  <th>Expired</th>
+                  <th>Reschedule</th>
+                  <th>Total</th>
+                </tr>
+              </thead>
+              <tbody id="gateTableBody">
+                <tr><td colspan="7" class="empty-state">No staged applicants yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="section-heading">Staged Applicants</h3>
+          <div id="stagingBulkBar" class="bulk-bar hidden">
+            <strong style="font-size:0.84rem;" id="stagingSelectedCount">0 selected</strong>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-secondary btn-sm" id="clearStagingSelBtn">Clear</button>
+              <button type="button" class="btn btn-primary btn-sm" id="openStagingBulkBtn">Bulk Email Selected →</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width:36px;"><input type="checkbox" class="row-check" id="selectAllStaging" title="Select all eligible" /></th>
+                  <th>Applicant</th>
+                  <th>Role</th>
+                  <th>Status</th>
+                  <th>Window / Deadline</th>
+                  <th>Resume</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="stagingTableBody">
+                <tr><td colspan="7" class="empty-state">No applicants in staging yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: Email Templates & Outreach Log -->
+      <section id="tab-emails" class="tab-panel">
+        <div class="section-header-bar">
+          <div>
+            <h1 class="section-title-lg">Email Templates &amp; Outreach</h1>
+            <p class="section-sub">Customize invite, reminder, selection, and rejection emails with default CC recipients and live previews.</p>
+          </div>
+          <div class="filter-bar" id="emailStatusBadges">
+            <span class="badge badge-ink">Checking SMTP...</span>
+          </div>
+        </div>
+
+        <div id="emailSmtpWarning" class="alert alert-info hidden" style="margin-bottom:16px;">
+          SMTP credentials are not configured in <code>.env</code> yet — you can edit, save, and preview all templates right now. Add <code>SMTP_USER</code> and <code>SMTP_PASSWORD</code> (Gmail App Password) and restart <code>uvicorn</code> when you're ready to send live emails.
+        </div>
+
+        <div class="tpl-tabs" id="emailTplTabs">
+          <button type="button" class="tpl-tab-btn active" data-tpl-type="INVITE">Invite</button>
+          <button type="button" class="tpl-tab-btn" data-tpl-type="REMINDER">Reminder</button>
+          <button type="button" class="tpl-tab-btn" data-tpl-type="SELECTION">Selection</button>
+          <button type="button" class="tpl-tab-btn" data-tpl-type="REJECTION">Rejection</button>
+        </div>
+
+        <div class="bento-split" style="margin-bottom:20px;">
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:14px; flex-wrap:wrap;">
+              <h3 class="section-heading" style="margin:0;" id="emailTplTitle">INVITE Template</h3>
+              <span class="badge badge-ink" id="emailTplBadge">Default</span>
+            </div>
+
+            <form id="emailTplForm" class="form-stack">
+              <div class="field">
+                <label class="label" for="emailTplSubject">Subject Line</label>
+                <input class="input" type="text" id="emailTplSubject" maxlength="255" required />
+              </div>
+
+              <div class="field">
+                <label class="label" for="emailTplCc">Default CC Emails (comma-separated, optional)</label>
+                <input class="input" type="text" id="emailTplCc" placeholder="hr-lead@company.com, manager@company.com" />
+              </div>
+
+              <div class="field">
+                <label class="label" for="emailTplBody">Email HTML Body</label>
+                <textarea class="textarea" id="emailTplBody" style="min-height:210px; font-family:'JetBrains Mono', Consolas, monospace; font-size:0.8rem;" required></textarea>
+                <div class="hint" style="margin-top:6px;">Click a variable to insert it at your cursor:</div>
+                <div class="chip-bar" id="emailPlaceholderBar"></div>
+              </div>
+
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-secondary" id="emailPreviewBtn">Refresh Preview</button>
+                <button type="submit" class="btn btn-primary" style="flex:1;" id="emailSaveBtn">Save Template →</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3 class="section-heading" style="margin-bottom:10px;">Live Sample Preview</h3>
+            <div class="preview-meta" id="emailPreviewMeta">Click <strong>Refresh Preview</strong> to render sample candidate data.</div>
+            <iframe id="emailPreviewFrame" class="preview-frame" sandbox="" title="Email template preview"></iframe>
+            <p class="hint" style="margin:10px 0 0;">Preview renders inside an isolated sandbox using sample values (dynamic placeholders are escaped automatically).</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; flex-wrap:wrap;">
+            <h3 class="section-heading" style="margin:0;">Outreach &amp; Template Log</h3>
+            <button type="button" class="btn btn-secondary btn-sm" id="reloadEmailHistoryBtn">Refresh Log</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Time (IST)</th>
+                  <th>Event</th>
+                  <th>Recipient / Type</th>
+                  <th>Details</th>
+                  <th>By</th>
+                </tr>
+              </thead>
+              <tbody id="emailHistoryBody">
+                <tr><td colspan="5" class="empty-state">No email activity yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal: Edit Job Role -->
+  <div class="modal-backdrop" id="editRoleModal">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3>Edit Job Role</h3>
+        <button class="modal-close" data-close="editRoleModal">&times;</button>
+      </div>
+      <form id="editRoleForm" class="form-stack">
+        <input type="hidden" id="editRoleId" />
+        <div class="field">
+          <label class="label" for="editRoleTitle">Title</label>
+          <input class="input" type="text" id="editRoleTitle" required />
+        </div>
+        <div class="field">
+          <label class="label" for="editRoleJdText">JD Text</label>
+          <textarea class="textarea" id="editRoleJdText"></textarea>
+        </div>
+        <div class="field">
+          <label class="label" for="editRoleQuestions">Custom Questions (one per line)</label>
+          <textarea class="textarea" id="editRoleQuestions"></textarea>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:6px;">
+          <button type="button" class="btn btn-secondary" data-close="editRoleModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes →</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Replace JD File -->
+  <div class="modal-backdrop" id="replaceJdModal">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3>Upload / Replace JD File</h3>
+        <button class="modal-close" data-close="replaceJdModal">&times;</button>
+      </div>
+      <p class="section-sub" style="margin-bottom:14px;">Role: <strong id="replaceJdRoleTitle"></strong></p>
+      <form id="replaceJdForm" class="form-stack">
+        <input type="hidden" id="replaceJdRoleId" />
+        <label class="file-drop" for="replaceJdInput">
+          <input type="file" id="replaceJdInput" accept=".pdf,.doc,.docx,.txt,.md" required />
+          <strong id="replaceJdFileName">Choose JD file</strong>
+          <span>PDF, DOC, DOCX, TXT, or MD (max 10 MB)</span>
+        </label>
+        <div style="display:flex; justify-content:flex-end; gap:10px;">
+          <button type="button" class="btn btn-secondary" data-close="replaceJdModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Upload JD →</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Full Candidate Evaluation & Decision -->
+  <div class="modal-backdrop" id="candidateModal">
+    <div class="modal modal-wide" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div>
+          <h3 id="candModalName">Candidate</h3>
+          <div class="hint" id="candModalSub">—</div>
+        </div>
+        <button class="modal-close" data-close="candidateModal">&times;</button>
+      </div>
+      <div id="candModalBody" class="form-stack"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Send Single Email -->
+  <div class="modal-backdrop" id="sendEmailModal">
+    <div class="modal modal-wide" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div>
+          <h3 id="sendEmailTitle">Send Email</h3>
+          <div class="hint" id="sendEmailSub">—</div>
+        </div>
+        <button class="modal-close" data-close="sendEmailModal">&times;</button>
+      </div>
+
+      <div id="sendEmailSmtpNotice" class="alert alert-info hidden" style="margin-bottom:12px;">
+        SMTP is not configured in <code>.env</code> yet — you can inspect the live Dry Run preview now. Configure <code>SMTP_USER</code> and <code>SMTP_PASSWORD</code> to deliver emails.
+      </div>
+      <div id="sendEmailError" class="alert alert-error hidden" style="margin-bottom:12px;"></div>
+
+      <form id="sendEmailForm" class="form-stack">
+        <div class="two-col-mini">
+          <div class="field">
+            <label class="label" for="sendEmailType">Template</label>
+            <select class="select" id="sendEmailType"></select>
+          </div>
+          <div class="field">
+            <label class="label" for="sendEmailCc">CC Override (comma-separated, optional)</label>
+            <input class="input" type="text" id="sendEmailCc" placeholder="Leave blank for no CC" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label" for="sendEmailSubject">Subject</label>
+          <input class="input" type="text" id="sendEmailSubject" maxlength="255" required />
+        </div>
+
+        <div class="field">
+          <label class="label" for="sendEmailBody">HTML Body (editable for this send)</label>
+          <textarea class="textarea" id="sendEmailBody" style="min-height:130px; font-family:'JetBrains Mono', Consolas, monospace; font-size:0.78rem;" required></textarea>
+        </div>
+
+        <div>
+          <div class="preview-meta" id="sendEmailPreviewMeta">Click <strong>Dry Run Preview</strong> to check the final rendered email.</div>
+          <iframe id="sendEmailPreviewFrame" class="preview-frame preview-frame-sm" sandbox="" title="Rendered email preview"></iframe>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap; margin-top:4px;">
+          <button type="button" class="btn btn-secondary" data-close="sendEmailModal">Cancel</button>
+          <button type="button" class="btn btn-teal" id="sendEmailDryRunBtn">Dry Run Preview</button>
+          <button type="submit" class="btn btn-primary" id="sendEmailSubmitBtn">Send Email →</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Bulk Send Email -->
+  <div class="modal-backdrop" id="bulkEmailModal">
+    <div class="modal modal-wide" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div>
+          <h3 id="bulkEmailTitle">Bulk Email</h3>
+          <div class="hint" id="bulkEmailSub">—</div>
+        </div>
+        <button class="modal-close" data-close="bulkEmailModal">&times;</button>
+      </div>
+
+      <div id="bulkSmtpNotice" class="alert alert-info hidden" style="margin-bottom:12px;">
+        SMTP is not configured in <code>.env</code> yet — Dry Run preview works now. Add <code>SMTP_USER</code> and <code>SMTP_PASSWORD</code> (Gmail App Password) to send live.
+      </div>
+      <div id="bulkError" class="alert alert-error hidden" style="margin-bottom:12px;"></div>
+      <div id="bulkResultBox" class="alert alert-info hidden" style="margin-bottom:12px;"></div>
+
+      <form id="bulkEmailForm" class="form-stack">
+        <div class="two-col-mini">
+          <div class="field">
+            <label class="label" for="bulkEmailType">Template</label>
+            <select class="select" id="bulkEmailType"></select>
+          </div>
+          <div class="field">
+            <label class="label" for="bulkEmailCc">CC Override (comma-separated, optional)</label>
+            <input class="input" type="text" id="bulkEmailCc" placeholder="Leave blank for no CC" />
+          </div>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="bulkSkipSent" checked />
+          <span>Skip recipients who already received this email template</span>
+        </label>
+
+        <div class="preview-meta" id="bulkPreviewMeta">Click <strong>Dry Run Preview</strong> to check exact recipient counts and skipped records.</div>
+        <iframe id="bulkPreviewFrame" class="preview-frame preview-frame-sm" sandbox="" title="Bulk sample preview"></iframe>
+
+        <div style="display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap; margin-top:4px;">
+          <button type="button" class="btn btn-secondary" data-close="bulkEmailModal">Close</button>
+          <button type="button" class="btn btn-teal" id="bulkDryRunBtn">Dry Run Preview</button>
+          <button type="submit" class="btn btn-primary" id="bulkSubmitBtn">Send Bulk Email →</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Bulk Import Applicants -->
+  <div class="modal-backdrop" id="bulkImportModal">
+    <div class="modal" role="dialog" aria-modal="true" style="max-width:580px;">
+      <div class="modal-header">
+        <div>
+          <h3>Bulk Import Applicants</h3>
+          <div class="hint">Upload a CSV or Excel sheet directly into the 48-Hour Gate.</div>
+        </div>
+        <button class="modal-close" data-close="bulkImportModal">&times;</button>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+        <span class="hint">Sample template:</span>
+        <a class="btn btn-teal btn-sm" href="/api/bulk-import/template?fmt=xlsx">Excel (.xlsx) ↓</a>
+        <a class="btn btn-secondary btn-sm" href="/api/bulk-import/template?fmt=csv">CSV (.csv) ↓</a>
+      </div>
+
+      <div id="bulkImportError" class="alert alert-error hidden" style="margin-bottom:12px;"></div>
+
+      <form id="bulkImportForm" class="form-stack">
+        <div class="two-col-mini">
+          <div class="field">
+            <label class="label" for="bulkImportRole">Target Job Role</label>
+            <select class="select" id="bulkImportRole" required></select>
+          </div>
+          <div class="field">
+            <label class="label" for="bulkImportHours">Invite Window (hours)</label>
+            <input class="input" type="number" id="bulkImportHours" min="1" max="168" value="48" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label">Applicant Sheet (.csv or .xlsx)</label>
+          <label class="file-drop" for="bulkImportFile">
+            <input type="file" id="bulkImportFile" accept=".csv,.xlsx" required />
+            <strong id="bulkImportFileLabel">Click to browse CSV / Excel file</strong>
+            <span>Max 5 MB • Required: full_name, email, phone (optional: current_job_role, current_company)</span>
+          </label>
+        </div>
+
+        <div id="bulkImportResult" class="import-result-box hidden"></div>
+
+        <div style="display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap; margin-top:4px;">
+          <button type="button" class="btn btn-secondary" data-close="bulkImportModal">Close</button>
+          <button type="button" class="btn btn-teal" id="bulkImportDryRunBtn">Preview (Dry Run)</button>
+          <button type="submit" class="btn btn-primary" id="bulkImportSubmitBtn">Import Applicants →</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Change Own Password -->
+  <div class="modal-backdrop" id="myPwModal">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3>Change My Password</h3>
+        <button class="modal-close" data-close="myPwModal">&times;</button>
+      </div>
+      <form id="myPwForm" class="form-stack">
+        <div class="field">
+          <label class="label" for="myCurrentPw">Current Password</label>
+          <input class="input" type="password" id="myCurrentPw" required />
+        </div>
+        <div class="field">
+          <label class="label" for="myNewPw">New Password (6–72 chars)</label>
+          <input class="input" type="password" id="myNewPw" minlength="6" maxlength="72" required />
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px;">
+          <button type="button" class="btn btn-secondary" data-close="myPwModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Update →</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Outreach Mail Bot (Company-Scoped, Duplicate-Safe) -->
+  <button type="button" class="mail-bot-fab" id="mailBotToggle">Mail Bot</button>
+
+  <div class="mail-bot-panel" id="mailBotPanel" role="dialog" aria-label="Outreach Mail Bot">
+    <div class="mail-bot-head">
+      <span>Outreach Mail Bot</span>
+      <button type="button" id="mailBotClose" style="background:none;border:0;color:#fff;cursor:pointer;font-size:1.05rem;line-height:1;">&times;</button>
+    </div>
+    <div class="mail-bot-body">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <label style="font-size:0.78rem;font-weight:700;color:#4a453f;" for="mailBotRoleSelect">Job Role</label>
+        <span id="mailBotRoleCount" style="font-size:0.74rem;color:#6e665f;"></span>
+      </div>
+      <div class="mail-bot-row">
+        <select class="mail-bot-select" id="mailBotRoleSelect">
+          <option value="">Select a job role...</option>
+        </select>
+        <button type="button" class="mail-bot-refresh" id="mailBotRefreshRoles" title="Reload job roles">&#8635;</button>
+      </div>
+      <div class="mail-bot-log" id="mailBotLog">
+        <div>Manual send only. Already-sent candidates for that role &amp; status are skipped.</div>
+      </div>
+      <div class="mail-bot-actions">
+        <button type="button" class="mail-bot-btn sel" id="sendSelectedBotBtn">
+          Send mail to selected candidates
+        </button>
+        <button type="button" class="mail-bot-btn rej" id="sendRejectedBotBtn">
+          Send mail to rejected candidates
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const USER_ROLE = document.body.dataset.userRole;
+    let activeCompanyId = document.body.dataset.companyId || "";
+    let activeCompanyName = document.body.dataset.companyName || "";
+
+    let rolesCache = [];
+    let candidatesCache = [];
+    let stagingCache = [];
+    let logsCache = [];
+    let customLogFields = [];
+    let customCandFields = [];
+    let selectedCandStatus = "";
+    let openCandidateId = null;
+    let openCandidateObj = null;
+
+    // Role pipeline accordion state
+    let pipelineRoleId = null;
+    let pipelineRoleMeta = null;
+    let pipelineCandidatesCache = [];
+    let pipelineCounts = { total: 0, selected: 0, rejected: 0, shortlisted: 0, pending: 0 };
+    let pipelineStatusFilter = "";
+    const expandedPipelineCandIds = new Set();
+    const pipelineCandDetailsCache = new Map();
+
+    // Email & Bulk state
+    let emailStatus = null;
+    let emailTemplatesCache = [];
+    let emailTemplatesCompanyId = "";
+    let emailPlaceholders = [];
+    let activeTplType = "INVITE";
+    let sendModalContext = null;
+    let selectedStagingIds = new Set();
+    let selectedCandidateIds = new Set();
+    let bulkModalContext = null;
+
+    function escapeHtml(v) {
+      return String(v ?? "")
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    function initials(name) {
+      const parts = String(name || "?").trim().split(/\s+/);
+      return ((parts[0]?.[0] || "") + (parts[1]?.[0] || parts[0]?.[1] || "")).toUpperCase() || "?";
+    }
+
+    function formatDate(iso) {
+      if (!iso) return "—";
+      const d = new Date(iso);
+      return Number.isNaN(d.getTime()) ? String(iso) : d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+    }
+
+    function statusBadgeClass(st) {
+      const map = {
+        SELECTED: "badge-sage",
+        SHORTLISTED: "badge-teal",
+        REJECTED: "badge-rose",
+        PENDING: "badge-amber",
+      };
+      return map[String(st || "").toUpperCase()] || "badge-ink";
+    }
+
+    function mailBadgeHtml(mailStatus) {
+      const ms = String(mailStatus || "NONE").toUpperCase();
+      if (ms === "SELECTION_SENT") {
+        return `<span class="badge badge-sage" style="font-size:0.68rem; padding:2px 8px;">Selection Sent</span>`;
+      }
+      if (ms === "REJECTION_SENT") {
+        return `<span class="badge badge-rose" style="font-size:0.68rem; padding:2px 8px;">Rejection Sent</span>`;
+      }
+      return `<span class="hint" style="font-size:0.7rem;">Not sent</span>`;
+    }
+
+    function toast(title, sub = "", isError = false) {
+      const box = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      el.className = `toast ${isError ? "toast-error" : ""}`;
+      el.innerHTML = `
+        <span class="toast-icon">${isError ? "!" : "✓"}</span>
+        <div>
+          <div class="toast-title">${escapeHtml(title)}</div>
+          ${sub ? `<div class="toast-sub">${escapeHtml(sub)}</div>` : ""}
+        </div>`;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 3600);
+    }
+
+    function withCompany(url) {
+      if (USER_ROLE !== "ADMIN" || !activeCompanyId) return url;
+      const [path, qs] = url.split("?");
+      const params = new URLSearchParams(qs || "");
+      params.set("company_id", activeCompanyId);
+      return `${path}?${params.toString()}`;
+    }
+
+    async function api(url, options = {}) {
+      const isFormData = options.body instanceof FormData;
+      const headers = isFormData ? (options.headers || {}) : { "Content-Type": "application/json", ...(options.headers || {}) };
+      const res = await fetch(url, { ...options, headers });
+      if (res.status === 401) {
+        window.location.href = "/login";
+        throw new Error("Session expired");
+      }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || `Request failed (${res.status})`);
+      return data;
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+    document.querySelectorAll("[data-close]").forEach((el) => el.addEventListener("click", () => closeModal(el.dataset.close)));
+    document.querySelectorAll(".modal-backdrop").forEach((bd) => bd.addEventListener("click", (e) => { if (e.target === bd) bd.classList.remove("open"); }));
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.querySelectorAll(".modal-backdrop.open").forEach((m) => m.classList.remove("open")); });
+
+    function showRolesGrid() {
+      pipelineRoleId = null;
+      pipelineRoleMeta = null;
+      pipelineCandidatesCache = [];
+      expandedPipelineCandIds.clear();
+      document.getElementById("rolesGridView").classList.remove("hidden");
+      document.getElementById("rolePipelineView").classList.add("hidden");
+    }
+
+    function switchTab(tab, keepPipeline = false) {
+      document.querySelectorAll(".shell-nav-btn, .rail-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `tab-${tab}`));
+      if (!activeCompanyId) return;
+      if (tab === "overview") loadOverview();
+      if (tab === "roles") {
+        if (!keepPipeline) showRolesGrid();
+        loadRoles();
+      }
+      if (tab === "candidates") loadCandidates();
+      if (tab === "logs") { loadCustomLogFields(); loadDailyLogs(); }
+      if (tab === "gate") loadGateSummary();
+      if (tab === "emails") loadEmailsTab();
+    }
+
+    document.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+    document.querySelectorAll("[data-jump]").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.jump)));
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await fetch("/api/auth/logout", { method: "POST" });
+      window.location.href = "/login";
+    });
+
+    document.getElementById("openMyPwModal").addEventListener("click", () => {
+      document.getElementById("myPwForm").reset();
+      openModal("myPwModal");
+    });
+    document.getElementById("myPwForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await api("/api/auth/change-password", {
+          method: "POST",
+          body: JSON.stringify({
+            current_password: document.getElementById("myCurrentPw").value,
+            new_password: document.getElementById("myNewPw").value,
+          }),
+        });
+        closeModal("myPwModal");
+        toast("Password updated", "Your new credentials are active.");
+      } catch (err) {
+        toast("Update failed", err.message, true);
+      }
+    });
+
+    document.getElementById("logDate").value = new Date().toISOString().slice(0, 10);
+
+    function syncRoleDropdowns() {
+      const options = rolesCache.length
+        ? rolesCache.map((r) => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.title)}</option>`).join("")
+        : `<option value="">Create a job role first</option>`;
+      const filterOptions = `<option value="">All roles</option>` +
+        rolesCache.map((r) => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.title)}</option>`).join("");
+
+      ["logRoleId", "bulkImportRole"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const prev = el.value;
+        el.innerHTML = options;
+        if (prev && rolesCache.some((r) => r.id === prev)) el.value = prev;
+      });
+
+      ["candRoleFilter", "logFilterRole", "gateRoleFilter"].forEach((id) => {
+        const el = document.getElementById(id);
+        const prev = el.value;
+        el.innerHTML = filterOptions;
+        if (prev && rolesCache.some((r) => r.id === prev)) el.value = prev;
+      });
+    }
+
+    // ---------- Load Overview ----------
+    async function loadOverview() {
+      try {
+        const [stats, roles, cands, logs, gate] = await Promise.all([
+          api(withCompany("/api/recruiter/stats")),
+          api(withCompany("/api/recruiter/roles")),
+          api(withCompany("/api/recruiter/candidates")),
+          api(withCompany("/api/recruiter/daily-logs")),
+          api(withCompany("/api/recruiter/staging-summary")),
+        ]);
+        rolesCache = roles;
+        candidatesCache = cands;
+        logsCache = logs;
+        syncRoleDropdowns();
+
+        document.getElementById("heroCompanyEyebrow").textContent = `${stats.company_name} • Applied today`;
+        document.getElementById("heroAppliedToday").textContent = stats.today_applied;
+        document.getElementById("heroOpenRoles").textContent = `${stats.open_roles} / ${stats.total_roles}`;
+        document.getElementById("heroEvalShort").textContent = `${stats.evaluated_count} / ${stats.shortlisted_count}`;
+        document.getElementById("heroTodaySub").textContent = `Today: ${stats.today_applied} applied • ${stats.today_attended} attended • ${stats.today_rejected} rejected`;
+
+        let pct = 0;
+        if (stats.staging_total > 0) {
+          pct = Math.round((stats.evaluated_count / stats.staging_total) * 100);
+          document.getElementById("heroRateCopy").innerHTML =
+            `<strong>${stats.evaluated_count} of ${stats.staging_total}</strong> staged candidates completed their AI screening.`;
+        } else if (stats.total_roles > 0) {
+          pct = Math.round((stats.open_roles / stats.total_roles) * 100);
+          document.getElementById("heroRateCopy").innerHTML =
+            `<strong>${stats.open_roles} of ${stats.total_roles}</strong> job roles are currently live and accepting applicants.`;
+        } else {
+          document.getElementById("heroRateCopy").innerHTML =
+            `Upload a JD and open a role to track your <strong>48-hour AI interview</strong> completion rate.`;
+        }
+        pct = Math.max(0, Math.min(100, pct));
+        document.getElementById("heroRateValue").textContent = pct;
+        document.getElementById("heroRateDelta").textContent = stats.staging_total > 0 ? "AI rate" : "open";
+        const circ = 2 * Math.PI * 38;
+        document.getElementById("gaugeArc").setAttribute("stroke-dashoffset", String(circ - (pct / 100) * circ));
+
+        const dayMap = {};
+        const days = [];
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date();
+          d.setDate(d.getDate() - i);
+          const iso = d.toISOString().slice(0, 10);
+          const lbl = d.toLocaleDateString("en-IN", { weekday: "short" }).slice(0, 3);
+          dayMap[iso] = 0;
+          days.push({ iso, lbl });
+        }
+        logs.forEach((l) => {
+          if (Object.prototype.hasOwnProperty.call(dayMap, l.log_date)) {
+            dayMap[l.log_date] += Number(l.applied_count || 0);
+          }
+        });
+        const weekSum = Object.values(dayMap).reduce((a, b) => a + b, 0);
+        const maxVal = Math.max(...Object.values(dayMap), 1);
+        document.getElementById("kpiSevenDaySum").textContent = weekSum;
+        document.getElementById("weekLogTotal").textContent = `${logs.length} logs`;
+        document.getElementById("dailyBarChart").innerHTML = days.map((d, idx) => {
+          const val = dayMap[d.iso];
+          const h = val > 0 ? Math.max(14, Math.round((val / maxVal) * 100)) : 6;
+          return `
+            <div class="bar-col" title="${d.iso}: ${val} applied">
+              <div class="bar-track"><div class="bar-fill ${idx === 6 ? "amber" : ""}" style="height:${h}%"></div></div>
+              <span class="bar-label">${escapeHtml(d.lbl)}</span>
+            </div>`;
+        }).join("");
+
+        const topBox = document.getElementById("topPerformersList");
+        if (roles.length) {
+          topBox.innerHTML = roles.map((r, idx) => `
+            <div class="rank-item clickable" data-jump-role="${escapeHtml(r.id)}" title="Click to view candidates">
+              <div class="rank-left">
+                <span class="avatar-circle ${idx % 2 === 1 ? "teal" : ""}">${escapeHtml(initials(r.title))}</span>
+                <div style="min-width:0;">
+                  <div class="rank-name">${escapeHtml(r.title)}</div>
+                  <div class="rank-meta"><span class="status-dot ${r.is_open ? "dot-green" : "dot-gray"}"></span>${r.is_open ? "Open" : "Closed"} • ${r.staging_count || 0} staged • ${r.jd_file_name ? "JD attached" : "No JD file"}</div>
+                </div>
+              </div>
+              <span class="score-pill ${idx % 2 === 1 ? "teal" : ""}">${r.evaluated_count} eval</span>
+            </div>`).join("");
+        } else {
+          topBox.innerHTML = `<div class="empty-state">No job roles created yet.</div>`;
+        }
+
+        const totals = gate.reduce((acc, g) => {
+          acc.INVITED += g.INVITED; acc.REMINDED += g.REMINDED;
+          acc.COMPLETED += g.COMPLETED; acc.EXPIRED += g.EXPIRED;
+          acc.RESCHEDULE_REQUESTED += g.RESCHEDULE_REQUESTED; acc.total += g.total;
+          return acc;
+        }, { INVITED: 0, REMINDED: 0, COMPLETED: 0, EXPIRED: 0, RESCHEDULE_REQUESTED: 0, total: 0 });
+
+        const denom = Math.max(totals.total, 1);
+        document.getElementById("gateMiniBreakdown").innerHTML = [
+          ["Invited", totals.INVITED, ""],
+          ["Reminded", totals.REMINDED, "apricot"],
+          ["Completed", totals.COMPLETED, "sage"],
+          ["Expired", totals.EXPIRED, "rose"],
+          ["Reschedule Req.", totals.RESCHEDULE_REQUESTED, "amber"],
+        ].map(([label, val, cls]) => `
+          <div class="gate-row">
+            <div class="gate-top"><span>${label}</span><strong>${val}</strong></div>
+            <div class="gate-track"><div class="gate-fill ${cls}" style="width:${totals.total ? Math.max(4, Math.round((val / denom) * 100)) : 0}%"></div></div>
+          </div>`).join("");
+      } catch (err) {
+        toast("Could not load overview", err.message, true);
+      }
+    }
+
+    // ---------- Job Roles ----------
+    function renderRoles() {
+      const q = document.getElementById("roleSearch").value.trim().toLowerCase();
+      const filtered = rolesCache.filter((r) => r.title.toLowerCase().includes(q) || r.slug.toLowerCase().includes(q));
+      const container = document.getElementById("rolesListContainer");
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="card empty-state">${rolesCache.length ? "No job roles match your search." : "No job roles yet. Create your first role on the left."}</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map((r) => `
+        <article class="role-card">
+          <div class="role-card-top">
+            <div>
+              <h3 class="role-title">
+                <button type="button" class="role-title-link" data-open-role-pipeline="${escapeHtml(r.id)}">${escapeHtml(r.title)}</button>
+              </h3>
+              <span class="code-pill">${escapeHtml(r.apply_path)}</span>
+            </div>
+            <label class="switch" title="Toggle open/closed status">
+              <input type="checkbox" ${r.is_open ? "checked" : ""} data-toggle-role="${escapeHtml(r.id)}" />
+              <span class="switch-track"></span>
+              <span>${r.is_open ? "Open" : "Closed"}</span>
+            </label>
+          </div>
+
+          <div class="role-meta-row">
+            <span class="badge ${r.jd_file_name ? "badge-sage" : "badge-ink"}">${r.jd_file_name ? "JD Uploaded" : "No JD File"}</span>
+            <span class="badge badge-teal">${(r.custom_questions || []).length} Questions</span>
+            <span class="badge badge-amber">${r.staging_count} Staged</span>
+            <span class="badge badge-ink">${r.evaluated_count} Evaluated</span>
+          </div>
+
+          ${r.jd_text ? `<p class="hint" style="margin:0 0 12px; color:var(--ink-muted);">${escapeHtml(r.jd_text.slice(0, 180))}${r.jd_text.length > 180 ? "…" : ""}</p>` : ""}
+
+          <div class="role-actions">
+            <button type="button" class="btn btn-primary btn-sm" data-open-role-pipeline="${escapeHtml(r.id)}">View Candidates (${r.evaluated_count}) →</button>
+            <button class="btn btn-secondary btn-sm" data-edit-role="${escapeHtml(r.id)}">Edit Role</button>
+            <button class="btn btn-outline-amber btn-sm" data-upload-jd="${escapeHtml(r.id)}">${r.jd_file_name ? "Replace JD" : "Upload JD"}</button>
+            ${r.jd_download_url ? `<a class="btn btn-teal btn-sm" href="${escapeHtml(r.jd_download_url)}" target="_blank">Download JD ↓</a>` : ""}
+            <button class="btn btn-secondary btn-sm" data-copy-path="${escapeHtml(r.apply_path)}">Copy Link</button>
+            <button type="button" class="btn btn-danger btn-sm" data-delete-role="${escapeHtml(r.id)}" data-delete-role-title="${escapeHtml(r.title)}">Delete</button>
+          </div>
+        </article>`).join("");
+    }
+
+    async function loadRoles() {
+      try {
+        rolesCache = await api(withCompany("/api/recruiter/roles"));
+        syncRoleDropdowns();
+        renderRoles();
+      } catch (err) {
+        toast("Could not load roles", err.message, true);
+      }
+    }
+
+    document.getElementById("roleSearch").addEventListener("input", renderRoles);
+    document.getElementById("roleJdFile").addEventListener("change", (e) => {
+      const f = e.target.files?.[0];
+      document.getElementById("roleJdFileLabel").textContent = f ? f.name : "Click to browse JD file";
+    });
+    document.getElementById("replaceJdInput").addEventListener("change", (e) => {
+      const f = e.target.files?.[0];
+      document.getElementById("replaceJdFileName").textContent = f ? f.name : "Choose JD file";
+    });
+
+    document.getElementById("roleCreateForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!activeCompanyId) return toast("Select a company first", "", true);
+      const btn = document.getElementById("createRoleBtn");
+      btn.disabled = true;
+      btn.textContent = "Creating...";
+
+      const fd = new FormData();
+      fd.append("title", document.getElementById("roleTitle").value.trim());
+      fd.append("jd_text", document.getElementById("roleJdText").value.trim());
+      fd.append("custom_questions", document.getElementById("roleQuestions").value);
+      fd.append("is_open", document.getElementById("roleIsOpen").checked ? "true" : "false");
+      if (USER_ROLE === "ADMIN") fd.append("company_id", activeCompanyId);
+      const fileInput = document.getElementById("roleJdFile");
+      if (fileInput.files?.[0]) fd.append("jd_file", fileInput.files[0]);
+
+      try {
+        const created = await api("/api/recruiter/roles", { method: "POST", body: fd });
+        e.target.reset();
+        document.getElementById("roleIsOpen").checked = true;
+        document.getElementById("roleJdFileLabel").textContent = "Click to browse JD file";
+        toast("Job role saved", `${created.title} is ready.`);
+        await loadRoles();
+      } catch (err) {
+        toast("Failed to create role", err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Create Job Role →";
+      }
+    });
+
+    document.getElementById("rolesListContainer").addEventListener("change", async (e) => {
+      const toggle = e.target.closest("[data-toggle-role]");
+      if (!toggle) return;
+      try {
+        const updated = await api(`/api/recruiter/roles/${toggle.dataset.toggleRole}/toggle`, { method: "PATCH" });
+        toast("Role status updated", `${updated.title} is now ${updated.is_open ? "Open" : "Closed"}.`);
+        await loadRoles();
+      } catch (err) {
+        toast("Toggle failed", err.message, true);
+        toggle.checked = !toggle.checked;
+      }
+    });
+
+    document.getElementById("rolesListContainer").addEventListener("click", async (e) => {
+      const delBtn = e.target.closest("[data-delete-role]");
+      if (delBtn) {
+        const roleId = delBtn.dataset.deleteRole;
+        const roleTitle = delBtn.dataset.deleteRoleTitle || "this role";
+        if (!confirm(`Delete "${roleTitle}"? This also deletes its staged and evaluated candidates.`)) return;
+        try {
+          await api(`/api/pipeline/roles/${encodeURIComponent(roleId)}`, { method: "DELETE" });
+          toast("Role deleted", `${roleTitle} has been removed.`);
+          await loadRoles();
+        } catch (err) {
+          toast("Delete failed", err.message, true);
+        }
+        return;
+      }
+      const openBtn = e.target.closest("[data-open-role-pipeline]");
+      if (openBtn) {
+        openRolePipeline(openBtn.dataset.openRolePipeline);
+        return;
+      }
+      const editBtn = e.target.closest("[data-edit-role]");
+      if (editBtn) {
+        const role = rolesCache.find((r) => r.id === editBtn.dataset.editRole);
+        if (!role) return;
+        document.getElementById("editRoleId").value = role.id;
+        document.getElementById("editRoleTitle").value = role.title;
+        document.getElementById("editRoleJdText").value = role.jd_text || "";
+        document.getElementById("editRoleQuestions").value = (role.custom_questions || []).join("\n");
+        openModal("editRoleModal");
+        return;
+      }
+      const jdBtn = e.target.closest("[data-upload-jd]");
+      if (jdBtn) {
+        const role = rolesCache.find((r) => r.id === jdBtn.dataset.uploadJd);
+        if (!role) return;
+        document.getElementById("replaceJdRoleId").value = role.id;
+        document.getElementById("replaceJdRoleTitle").textContent = role.title;
+        document.getElementById("replaceJdInput").value = "";
+        document.getElementById("replaceJdFileName").textContent = "Choose JD file";
+        openModal("replaceJdModal");
+        return;
+      }
+      const copyBtn = e.target.closest("[data-copy-path]");
+      if (copyBtn) {
+        const full = `${window.location.origin}${copyBtn.dataset.copyPath}`;
+        navigator.clipboard?.writeText(full).then(
+          () => toast("Link copied", full),
+          () => toast("Copy path manually", full)
+        );
+      }
+    });
+
+    // ---------- Role-wise Candidate List & Inline Accordion Feedback ----------
+    function renderPipelinePills() {
+      document.getElementById("pipelineCountPills").innerHTML = `
+        <span class="badge badge-ink">Total: ${pipelineCounts.total}</span>
+        <span class="badge badge-amber">Pending: ${pipelineCounts.pending}</span>
+        <span class="badge badge-sage">Selected: ${pipelineCounts.selected}</span>
+        <span class="badge badge-rose">Rejected: ${pipelineCounts.rejected}</span>
+        <span class="badge badge-teal">Shortlisted: ${pipelineCounts.shortlisted}</span>`;
+    }
+
+    function buildFeedbackBulletsHtml(evalObj, fallbackText) {
+      const bullets = Array.isArray(evalObj?.feedback_bullets) && evalObj.feedback_bullets.length
+        ? evalObj.feedback_bullets.slice(0, 4)
+        : String(fallbackText || "")
+            .split(/\r?\n/)
+            .map((line) => line.replace(/^[•\-*]\s*/, "").trim())
+            .filter(Boolean)
+            .slice(0, 4);
+
+      if (bullets.length) {
+        return `<ul class="bullet-list" style="margin-top:4px; font-size:0.86rem; color:var(--ink);">${bullets.map((b) => `<li style="margin-bottom:4px;">${escapeHtml(b)}</li>`).join("")}</ul>`;
+      }
+      return `<div style="font-size:0.85rem; color:var(--ink-muted);">No feedback recorded yet.</div>`;
+    }
+
+    function buildExtractedCustomHtml(evalObj) {
+      const items = Array.isArray(evalObj?.extracted_custom_answers)
+        ? evalObj.extracted_custom_answers.filter((x) => x && (x.short_value || x.question))
+        : [];
+      if (!items.length) return "";
+      const rows = items.map((x) => `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; padding:7px 10px; border-radius:10px; background:var(--surface); border:1px solid var(--border);">
+          <span class="hint" style="font-size:0.8rem; color:var(--ink-muted);">${escapeHtml(x.question)}</span>
+          <strong style="font-size:0.84rem; color:var(--teal); white-space:nowrap;">${escapeHtml(x.short_value || "—")}</strong>
+        </div>`).join("");
+      return `
+        <div class="card-ivory">
+          <strong style="display:block; font-size:0.86rem; margin-bottom:8px;">Extra Question Highlights</strong>
+          <div style="display:grid; gap:6px;">${rows}</div>
+        </div>`;
+    }
+
+    function buildAccordionContent(detail) {
+      if (!detail) {
+        return `<div class="accordion-panel"><div class="empty-state">Loading feedback...</div></div>`;
+      }
+      const evalObj = detail.answers_json?.evaluation || null;
+
+      const recRaw = evalObj?.recommendation || "";
+      const recLabel = recRaw ? recRaw.replace(/_/g, " ") : "";
+      const recClass = recRaw === "STRONG_FIT" ? "badge-sage"
+        : recRaw === "GOOD_FIT" ? "badge-teal"
+        : recRaw === "NOT_A_FIT" ? "badge-rose"
+        : "badge-amber";
+
+      const st = String(detail.decision_status || "PENDING").toUpperCase();
+
+      return `
+        <div class="accordion-panel">
+          <div class="accordion-action-bar">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong style="font-size:0.86rem;">Current Status:</strong>
+              <span class="badge ${statusBadgeClass(st)}">${escapeHtml(st)}</span>
+              ${recLabel ? `<span class="badge ${recClass}">${escapeHtml(recLabel)}</span>` : ""}
+              <span class="hint">• Completed ${escapeHtml(detail.completed_at_ist || "—")}</span>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm btn-select-ok ${st === "SELECTED" ? "is-active" : ""}" data-pipe-decision="SELECTED" data-pipe-cand="${escapeHtml(detail.id)}">
+                ${st === "SELECTED" ? "✓ Selected" : "Select"}
+              </button>
+              <button type="button" class="btn btn-sm btn-reject-no ${st === "REJECTED" ? "is-active" : ""}" data-pipe-decision="REJECTED" data-pipe-cand="${escapeHtml(detail.id)}">
+                ${st === "REJECTED" ? "✕ Rejected" : "Reject"}
+              </button>
+              <button type="button" class="decision-btn ${st === "SHORTLISTED" ? "active-SHORTLISTED" : ""}" data-pipe-decision="SHORTLISTED" data-pipe-cand="${escapeHtml(detail.id)}">
+                Shortlist
+              </button>
+              <button type="button" class="decision-btn ${st === "PENDING" ? "active-PENDING" : ""}" data-pipe-decision="PENDING" data-pipe-cand="${escapeHtml(detail.id)}">
+                Pending
+              </button>
+              <button type="button" class="btn btn-danger btn-sm" data-pipe-delete="${escapeHtml(detail.id)}" data-pipe-delete-name="${escapeHtml(detail.full_name)}">
+                Delete
+              </button>
+            </div>
+          </div>
+
+          <div class="card-ivory">
+            <strong style="display:block; font-size:0.88rem; margin-bottom:6px;">Feedback (4 Key Points)</strong>
+            ${buildFeedbackBulletsHtml(evalObj, evalObj?.summary || detail.ai_feedback)}
+          </div>
+
+          ${buildExtractedCustomHtml(evalObj)}
+        </div>`;
+    }
+
+    function renderPipelineTable() {
+      const q = document.getElementById("pipelineSearch").value.trim().toLowerCase();
+      const filtered = pipelineCandidatesCache.filter((c) => {
+        if (!q) return true;
+        return [c.full_name, c.phone, c.email, c.decision_status].some((v) =>
+          String(v || "").toLowerCase().includes(q)
+        );
+      });
+
+      const tbody = document.getElementById("pipelineTableBody");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-state">${pipelineCandidatesCache.length ? "No candidates match your search." : "No evaluated candidates for this role yet."}</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((c) => {
+        const isOpen = expandedPipelineCandIds.has(c.id);
+        const detail = isOpen ? pipelineCandDetailsCache.get(c.id) : null;
+        if (detail) {
+          detail.decision_status = c.decision_status;
+        }
+        const curStatus = String(c.decision_status || "PENDING").toUpperCase();
+        const resumeCells = c.has_resume
+          ? `<div class="resume-btn-group">
+               <a class="btn btn-secondary btn-sm" href="${escapeHtml(c.resume_view_url)}" target="_blank" rel="noopener">View</a>
+               <a class="btn btn-teal btn-sm" href="${escapeHtml(c.resume_download_url)}" target="_blank" rel="noopener">Download ↓</a>
+             </div>`
+          : `<span class="hint">No file</span>`;
+
+        const mainRow = `
+          <tr class="pipeline-main-row ${isOpen ? "is-expanded" : ""}">
+            <td>
+              <button type="button" class="cand-name-btn ${isOpen ? "expanded" : ""}" data-toggle-pipe-cand="${escapeHtml(c.id)}">
+                <span class="cand-chev" aria-hidden="true">▸</span>
+                <span>${escapeHtml(c.full_name)}</span>
+              </button>
+            </td>
+            <td style="white-space:nowrap;">${escapeHtml(c.phone || "—")}</td>
+            <td>${escapeHtml(c.email || "—")}</td>
+            <td><span class="score-pill">${c.ai_score != null ? c.ai_score.toFixed(1) : "—"}</span></td>
+            <td>
+              <div style="display:grid; gap:4px; justify-items:start;">
+                <select class="status-select status-${escapeHtml(curStatus)}" data-pipe-status-select="${escapeHtml(c.id)}">
+                  ${["PENDING", "SHORTLISTED", "SELECTED", "REJECTED"].map((st) =>
+                    `<option value="${st}" ${curStatus === st ? "selected" : ""}>${st}</option>`
+                  ).join("")}
+                </select>
+                ${mailBadgeHtml(c.mail_sent_status)}
+              </div>
+            </td>
+            <td style="white-space:nowrap;">${resumeCells}</td>
+          </tr>`;
+
+        const detailRow = isOpen
+          ? `<tr class="accordion-row"><td colspan="6">${buildAccordionContent(detail)}</td></tr>`
+          : "";
+
+        return mainRow + detailRow;
+      }).join("");
+    }
+
+    async function loadPipelineCandidates(roleId) {
+      const tbody = document.getElementById("pipelineTableBody");
+      const params = new URLSearchParams();
+      if (pipelineStatusFilter) params.set("decision_status", pipelineStatusFilter);
+      const qs = params.toString() ? `?${params.toString()}` : "";
+
+      try {
+        const res = await api(`/api/pipeline/roles/${encodeURIComponent(roleId)}/candidates${qs}`);
+        if (pipelineRoleId !== roleId) return;
+        pipelineRoleMeta = res.role;
+        pipelineCounts = res.counts || { total: 0, selected: 0, rejected: 0, shortlisted: 0, pending: 0 };
+        pipelineCandidatesCache = res.candidates || [];
+
+        document.getElementById("pipelineRoleTitle").textContent = res.role.title;
+        const stBadge = document.getElementById("pipelineRoleState");
+        stBadge.textContent = res.role.is_open ? "Open" : "Closed";
+        stBadge.className = `badge ${res.role.is_open ? "badge-sage" : "badge-ink"}`;
+        document.getElementById("pipelineCompanySub").textContent =
+          `${res.company_name} • Change status directly from the dropdown, or click any candidate's name to expand their 4-point feedback and highlights.`;
+
+        renderPipelinePills();
+        renderPipelineTable();
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-state">${escapeHtml(err.message)}</td></tr>`;
+        toast("Could not load candidates", err.message, true);
+      }
+    }
+
+    async function openRolePipeline(roleId) {
+      pipelineRoleId = roleId;
+      pipelineStatusFilter = "";
+      expandedPipelineCandIds.clear();
+      document.getElementById("pipelineSearch").value = "";
+      document.querySelectorAll("#pipelineStatusTabs .utab").forEach((b) => {
+        b.classList.toggle("active", b.dataset.pstatus === "");
+      });
+      document.getElementById("rolesGridView").classList.add("hidden");
+      document.getElementById("rolePipelineView").classList.remove("hidden");
+      document.getElementById("pipelineTableBody").innerHTML = `<tr><td colspan="6" class="empty-state">Loading candidates...</td></tr>`;
+      await loadPipelineCandidates(roleId);
+    }
+
+    document.getElementById("backToRolesBtn").addEventListener("click", () => {
+      showRolesGrid();
+      loadRoles();
+    });
+    document.getElementById("refreshPipelineBtn").addEventListener("click", () => {
+      if (pipelineRoleId) loadPipelineCandidates(pipelineRoleId);
+    });
+
+    function triggerPipelineExport(fmt) {
+      if (!pipelineRoleId) return;
+      const params = new URLSearchParams({ fmt });
+      if (pipelineStatusFilter) params.set("decision_status", pipelineStatusFilter);
+      window.open(`/api/pipeline/roles/${encodeURIComponent(pipelineRoleId)}/export?${params.toString()}`, "_blank");
+    }
+    document.getElementById("exportPipelineXlsxBtn").addEventListener("click", () => triggerPipelineExport("xlsx"));
+    document.getElementById("exportPipelineCsvBtn").addEventListener("click", () => triggerPipelineExport("csv"));
+
+    document.getElementById("pipelineSearch").addEventListener("input", renderPipelineTable);
+    document.getElementById("pipelineStatusTabs").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-pstatus]");
+      if (!btn || !pipelineRoleId) return;
+      pipelineStatusFilter = btn.dataset.pstatus;
+      document.querySelectorAll("#pipelineStatusTabs .utab").forEach((t) => t.classList.toggle("active", t === btn));
+      loadPipelineCandidates(pipelineRoleId);
+    });
+
+    document.getElementById("pipelineTableBody").addEventListener("change", async (e) => {
+      const sel = e.target.closest("[data-pipe-status-select]");
+      if (!sel) return;
+      const candId = sel.dataset.pipeStatusSelect;
+      sel.disabled = true;
+      try {
+        const res = await api(`/api/pipeline/candidates/${encodeURIComponent(candId)}/decision`, {
+          method: "PATCH",
+          body: JSON.stringify({ decision_status: sel.value }),
+        });
+        const cachedDetail = pipelineCandDetailsCache.get(candId);
+        if (cachedDetail) cachedDetail.decision_status = res.decision_status;
+        const label = res.decision_status.charAt(0) + res.decision_status.slice(1).toLowerCase();
+        toast("Status updated", `Candidate marked as ${label}.`);
+        if (pipelineRoleId) await loadPipelineCandidates(pipelineRoleId);
+      } catch (err) {
+        toast("Status update failed", err.message, true);
+        if (pipelineRoleId) await loadPipelineCandidates(pipelineRoleId);
+      }
+    });
+
+    document.getElementById("pipelineTableBody").addEventListener("click", async (e) => {
+      const nameBtn = e.target.closest("[data-toggle-pipe-cand]");
+      if (nameBtn) {
+        const candId = nameBtn.dataset.togglePipeCand;
+        if (expandedPipelineCandIds.has(candId)) {
+          expandedPipelineCandIds.delete(candId);
+          renderPipelineTable();
+          return;
+        }
+        expandedPipelineCandIds.add(candId);
+        renderPipelineTable();
+        if (!pipelineCandDetailsCache.has(candId)) {
+          const reqRoleId = pipelineRoleId;
+          try {
+            const detail = await api(`/api/pipeline/candidates/${encodeURIComponent(candId)}`);
+            if (pipelineRoleId !== reqRoleId) return;
+            pipelineCandDetailsCache.set(candId, detail);
+            renderPipelineTable();
+          } catch (err) {
+            expandedPipelineCandIds.delete(candId);
+            renderPipelineTable();
+            toast("Could not load details", err.message, true);
+          }
+        }
+        return;
+      }
+
+      const delBtn = e.target.closest("[data-pipe-delete]");
+      if (delBtn) {
+        const candId = delBtn.dataset.pipeDelete;
+        const candName = delBtn.dataset.pipeDeleteName || "this candidate";
+        if (!confirm(`Delete "${candName}" permanently?`)) return;
+        delBtn.disabled = true;
+        try {
+          await api(`/api/pipeline/candidates/${encodeURIComponent(candId)}`, { method: "DELETE" });
+          expandedPipelineCandIds.delete(candId);
+          pipelineCandDetailsCache.delete(candId);
+          toast("Candidate deleted", `${candName} has been removed.`);
+          if (pipelineRoleId) await loadPipelineCandidates(pipelineRoleId);
+        } catch (err) {
+          toast("Delete failed", err.message, true);
+          delBtn.disabled = false;
+        }
+        return;
+      }
+
+      const decBtn = e.target.closest("[data-pipe-decision]");
+      if (decBtn) {
+        const candId = decBtn.dataset.pipeCand;
+        const newStatus = decBtn.dataset.pipeDecision;
+        decBtn.disabled = true;
+        try {
+          const res = await api(`/api/pipeline/candidates/${encodeURIComponent(candId)}/decision`, {
+            method: "PATCH",
+            body: JSON.stringify({ decision_status: newStatus }),
+          });
+          const cachedDetail = pipelineCandDetailsCache.get(candId);
+          if (cachedDetail) cachedDetail.decision_status = res.decision_status;
+          const label = res.decision_status.charAt(0) + res.decision_status.slice(1).toLowerCase();
+          toast("Status updated", `Candidate marked as ${label}.`);
+          if (pipelineRoleId) await loadPipelineCandidates(pipelineRoleId);
+        } catch (err) {
+          toast("Status update failed", err.message, true);
+          decBtn.disabled = false;
+        }
+      }
+    });
+
+    document.getElementById("editRoleForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("editRoleId").value;
+      const questions = document.getElementById("editRoleQuestions").value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+      try {
+        await api(`/api/recruiter/roles/${id}`, {
+          method: "PATCH",
+          body: JSON.stringify({
+            title: document.getElementById("editRoleTitle").value.trim(),
+            jd_text: document.getElementById("editRoleJdText").value,
+            custom_questions: questions,
+          }),
+        });
+        closeModal("editRoleModal");
+        toast("Changes saved", "Job role updated.");
+        await loadRoles();
+      } catch (err) {
+        toast("Save failed", err.message, true);
+      }
+    });
+
+    document.getElementById("replaceJdForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("replaceJdRoleId").value;
+      const f = document.getElementById("replaceJdInput").files?.[0];
+      if (!f) return;
+      const fd = new FormData();
+      fd.append("jd_file", f);
+      try {
+        await api(`/api/recruiter/roles/${id}/jd-upload`, { method: "POST", body: fd });
+        closeModal("replaceJdModal");
+        toast("JD uploaded", f.name);
+        await loadRoles();
+      } catch (err) {
+        toast("Upload failed", err.message, true);
+      }
+    });
+
+    // ---------- Evaluated Candidates & Full Review Modal ----------
+    function syncSelectAllState(selector, masterId) {
+      const boxes = [...document.querySelectorAll(selector)];
+      const master = document.getElementById(masterId);
+      if (!master) return;
+      master.checked = boxes.length > 0 && boxes.every((cb) => cb.checked);
+    }
+
+    function renderCandidates() {
+      const q = document.getElementById("candSearch").value.trim().toLowerCase();
+      const filtered = candidatesCache.filter((c) => {
+        if (!q) return true;
+        return [c.full_name, c.email, c.role_title, c.current_company].some((v) => String(v || "").toLowerCase().includes(q));
+      });
+      const tbody = document.getElementById("candidatesTableBody");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="empty-state">No evaluated candidates found for this filter.</td></tr>`;
+        syncSelectAllState("[data-select-cand]", "selectAllCands");
+        return;
+      }
+      tbody.innerHTML = filtered.map((c) => `
+        <tr>
+          <td><input type="checkbox" class="row-check" data-select-cand="${escapeHtml(c.id)}" ${selectedCandidateIds.has(c.id) ? "checked" : ""} /></td>
+          <td>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span class="avatar-circle">${escapeHtml(initials(c.full_name))}</span>
+              <div>
+                <strong>${escapeHtml(c.full_name)}</strong>
+                <div class="hint">${escapeHtml(c.email)}</div>
+              </div>
+            </div>
+          </td>
+          <td>${escapeHtml(c.role_title)}</td>
+          <td><span class="score-pill">${c.ai_score != null ? c.ai_score.toFixed(1) : "—"}</span></td>
+          <td>
+            <span class="badge ${statusBadgeClass(c.decision_status)}">${escapeHtml(c.decision_status)}</span>
+            ${c.mail_sent_status && c.mail_sent_status !== "NONE"
+              ? `<div class="hint" style="margin-top:3px;">${escapeHtml(c.mail_sent_status.replace(/_/g, " "))}</div>`
+              : ""}
+          </td>
+          <td class="hint">${escapeHtml(formatDate(c.completed_at))}</td>
+          <td><button class="btn btn-primary btn-sm" data-view-cand="${escapeHtml(c.id)}">Review</button></td>
+        </tr>`).join("");
+      syncSelectAllState("[data-select-cand]", "selectAllCands");
+    }
+
+    async function loadCandidates() {
+      const params = new URLSearchParams();
+      const roleId = document.getElementById("candRoleFilter").value;
+      if (roleId) params.set("role_id", roleId);
+      if (selectedCandStatus) params.set("decision_status", selectedCandStatus);
+      try {
+        candidatesCache = await api(withCompany(`/api/recruiter/candidates?${params.toString()}`));
+        renderCandidates();
+      } catch (err) {
+        toast("Could not load candidates", err.message, true);
+      }
+    }
+
+    function buildCandidateCustomFieldsHtml(defs, values) {
+      const knownKeys = new Set(defs.map((f) => f.field_key));
+      const inputs = defs.map((f) => {
+        const id = `cand_dyn_${f.field_key}`;
+        const val = values[f.field_key];
+        if (f.field_type === "boolean") {
+          return `<label class="checkbox-row"><input type="checkbox" id="${escapeHtml(id)}" data-cand-dyn-key="${escapeHtml(f.field_key)}" data-cand-dyn-type="boolean" ${val ? "checked" : ""} /><span>${escapeHtml(f.field_label)}</span></label>`;
+        }
+        if (f.field_type === "select") {
+          const opts = (f.options_json || []).map((o) =>
+            `<option value="${escapeHtml(o)}" ${String(val ?? "") === String(o) ? "selected" : ""}>${escapeHtml(o)}</option>`
+          ).join("");
+          return `<div class="field"><label class="label" for="${escapeHtml(id)}">${escapeHtml(f.field_label)}</label><select class="select" id="${escapeHtml(id)}" data-cand-dyn-key="${escapeHtml(f.field_key)}" data-cand-dyn-type="select"><option value="">Select...</option>${opts}</select></div>`;
+        }
+        const t = f.field_type === "number" ? "number" : f.field_type === "date" ? "date" : "text";
+        return `<div class="field"><label class="label" for="${escapeHtml(id)}">${escapeHtml(f.field_label)}</label><input class="input" type="${t}" id="${escapeHtml(id)}" data-cand-dyn-key="${escapeHtml(f.field_key)}" data-cand-dyn-type="${escapeHtml(f.field_type)}" value="${escapeHtml(val ?? "")}" /></div>`;
+      }).join("");
+
+      const legacyEntries = Object.entries(values || {})
+        .filter(([k]) => !knownKeys.has(k))
+        .map(([k, v]) => `<div class="hint"><strong>${escapeHtml(k)}:</strong> ${escapeHtml(v)}</div>`)
+        .join("");
+
+      if (!defs.length && !legacyEntries) return "";
+
+      return `
+        <div class="card-ivory">
+          <strong style="display:block; font-size:0.86rem; margin-bottom:10px;">Custom Candidate Fields</strong>
+          ${defs.length ? `<form id="candExtraFieldsForm" class="form-stack">${inputs}<button type="submit" class="btn btn-teal btn-sm" style="align-self:flex-start;">Save Custom Fields</button></form>` : ""}
+          ${legacyEntries ? `<div style="margin-top:10px;">${legacyEntries}</div>` : ""}
+        </div>`;
+    }
+
+    async function openCandidateModal(candidateId) {
+      openCandidateId = candidateId;
+      openCandidateObj = null;
+      document.getElementById("candModalName").textContent = "Loading...";
+      document.getElementById("candModalSub").textContent = "";
+      document.getElementById("candModalBody").innerHTML = `<div class="empty-state">Loading evaluation...</div>`;
+      openModal("candidateModal");
+
+      try {
+        const [c, defs] = await Promise.all([
+          api(`/api/recruiter/candidates/${encodeURIComponent(candidateId)}`),
+          api(withCompany("/api/recruiter/custom-fields?scope=CANDIDATE")).catch(() => []),
+        ]);
+        openCandidateObj = c;
+        customCandFields = defs;
+
+        document.getElementById("candModalName").textContent = c.full_name;
+        document.getElementById("candModalSub").textContent = `${c.role_title} • Completed ${c.completed_at_ist || formatDate(c.completed_at)}`;
+
+        const evalObj = c.answers_json?.evaluation || null;
+
+        const recRaw = evalObj?.recommendation || "";
+        const recLabel = recRaw ? recRaw.replace(/_/g, " ") : "Evaluated";
+        const recClass = recRaw === "STRONG_FIT" ? "badge-sage"
+          : recRaw === "GOOD_FIT" ? "badge-teal"
+          : recRaw === "NOT_A_FIT" ? "badge-rose"
+          : "badge-amber";
+
+        const decisionButtons = ["PENDING", "SHORTLISTED", "SELECTED", "REJECTED"].map((st) => `
+          <button type="button" class="decision-btn ${c.decision_status === st ? `active-${st}` : ""}" data-set-decision="${st}">
+            ${st.charAt(0) + st.slice(1).toLowerCase()}
+          </button>`).join("");
+
+        document.getElementById("candModalBody").innerHTML = `
+          <div class="eval-hero-bar">
+            <div>
+              <div class="hint" style="color:var(--ink-muted); font-weight:700; text-transform:uppercase; letter-spacing:0.05em;">AI Screening Score</div>
+              <div style="display:flex; align-items:center; gap:10px; margin-top:4px; flex-wrap:wrap;">
+                <span class="display-num" style="font-size:2rem; font-weight:800; line-height:1;">${c.ai_score != null ? c.ai_score.toFixed(1) : "—"}</span>
+                <span class="hint">/ 100</span>
+                <span class="badge ${recClass}">${escapeHtml(recLabel)}</span>
+                <span class="badge badge-ink" id="candMailBadge">Mail: ${escapeHtml(c.mail_sent_status || "NONE")}</span>
+              </div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" id="openCandEmailBtn">Send Email</button>
+              ${c.has_resume
+                ? `<a href="/api/pipeline/candidates/${encodeURIComponent(c.id)}/resume?mode=view" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">View Resume</a>
+                   <a href="/api/pipeline/candidates/${encodeURIComponent(c.id)}/resume?mode=download" target="_blank" rel="noopener" class="btn btn-teal btn-sm">Download ↓</a>`
+                : ""}
+            </div>
+          </div>
+
+          <div class="card-ivory" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+            <div>
+              <strong style="display:block; font-size:0.82rem; margin-bottom:6px;">Recruiter Decision</strong>
+              <div class="decision-group" id="candDecisionGroup">${decisionButtons}</div>
+            </div>
+            <div class="hint" style="text-align:right;">
+              <div><strong>Email:</strong> ${escapeHtml(c.email)}</div>
+              <div><strong>Phone:</strong> ${escapeHtml(c.phone)}</div>
+              <div><strong>Current:</strong> ${escapeHtml(c.current_job_role || "—")} @ ${escapeHtml(c.current_company || "—")}</div>
+            </div>
+          </div>
+
+          <div class="card-ivory">
+            <strong style="display:block; font-size:0.86rem; margin-bottom:6px;">Feedback (4 Key Points)</strong>
+            ${buildFeedbackBulletsHtml(evalObj, evalObj?.summary || c.ai_feedback)}
+          </div>
+
+          ${buildExtractedCustomHtml(evalObj)}
+
+          ${buildCandidateCustomFieldsHtml(defs, c.extra_fields || {})}
+        `;
+      } catch (err) {
+        document.getElementById("candModalName").textContent = "Error";
+        document.getElementById("candModalBody").innerHTML = `<div class="alert alert-error">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    document.getElementById("candStatusTabs").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-status]");
+      if (!btn) return;
+      selectedCandStatus = btn.dataset.status;
+      document.querySelectorAll("#candStatusTabs .utab").forEach((t) => t.classList.toggle("active", t === btn));
+      loadCandidates();
+    });
+    document.getElementById("candRoleFilter").addEventListener("change", loadCandidates);
+    document.getElementById("candSearch").addEventListener("input", renderCandidates);
+
+    document.getElementById("candidatesTableBody").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-view-cand]");
+      if (btn) openCandidateModal(btn.dataset.viewCand);
+    });
+    document.getElementById("topPerformersList").addEventListener("click", (e) => {
+      const row = e.target.closest("[data-view-cand]");
+      if (row) { openCandidateModal(row.dataset.viewCand); return; }
+      const roleRow = e.target.closest("[data-jump-role]");
+      if (roleRow) {
+        switchTab("roles", true);
+        openRolePipeline(roleRow.dataset.jumpRole);
+      }
+    });
+
+    document.getElementById("candModalBody").addEventListener("click", async (e) => {
+      if (e.target.closest("#openCandEmailBtn") && openCandidateObj) {
+        const defaultTpl = openCandidateObj.decision_status === "REJECTED" ? "REJECTION" : "SELECTION";
+        openSendEmailModal({
+          mode: "candidate",
+          id: openCandidateObj.id,
+          name: openCandidateObj.full_name,
+          email: openCandidateObj.email,
+          roleTitle: openCandidateObj.role_title,
+          defaultTpl,
+        });
+        return;
+      }
+
+      const btn = e.target.closest("[data-set-decision]");
+      if (!btn || !openCandidateId) return;
+      const newStatus = btn.dataset.setDecision;
+      try {
+        const res = await api(`/api/recruiter/candidates/${encodeURIComponent(openCandidateId)}/decision`, {
+          method: "PATCH",
+          body: JSON.stringify({ decision_status: newStatus }),
+        });
+        if (openCandidateObj) openCandidateObj.decision_status = res.decision_status;
+        const cachedPipe = pipelineCandDetailsCache.get(openCandidateId);
+        if (cachedPipe) cachedPipe.decision_status = res.decision_status;
+        document.querySelectorAll("#candDecisionGroup .decision-btn").forEach((b) => {
+          const st = b.dataset.setDecision;
+          b.className = `decision-btn ${res.decision_status === st ? `active-${st}` : ""}`;
+        });
+        toast("Decision saved", `Candidate marked as ${res.decision_status}.`);
+        await loadCandidates();
+        if (document.getElementById("tab-overview").classList.contains("active")) {
+          await loadOverview();
+        }
+      } catch (err) {
+        toast("Decision update failed", err.message, true);
+      }
+    });
+
+    document.getElementById("candModalBody").addEventListener("submit", async (e) => {
+      if (e.target.id !== "candExtraFieldsForm" || !openCandidateId) return;
+      e.preventDefault();
+      const extraFields = {};
+      document.querySelectorAll("[data-cand-dyn-key]").forEach((el) => {
+        const key = el.dataset.candDynKey;
+        const type = el.dataset.candDynType;
+        if (type === "boolean") extraFields[key] = el.checked;
+        else if (type === "number") extraFields[key] = el.value === "" ? null : Number(el.value);
+        else extraFields[key] = el.value === "" ? null : el.value;
+      });
+      try {
+        await api(`/api/recruiter/candidates/${encodeURIComponent(openCandidateId)}/decision`, {
+          method: "PATCH",
+          body: JSON.stringify({ extra_fields: extraFields }),
+        });
+        toast("Custom fields saved", "Candidate profile updated.");
+      } catch (err) {
+        toast("Save failed", err.message, true);
+      }
+    });
+
+    // ---------- Daily KPI Logs + No-Code Fields ----------
+    async function loadCustomLogFields() {
+      try {
+        customLogFields = await api(withCompany("/api/recruiter/custom-fields?scope=DAILY_LOG"));
+        const wrap = document.getElementById("dynamicLogFields");
+        wrap.innerHTML = customLogFields.map((f) => {
+          const id = `dyn_${f.field_key}`;
+          if (f.field_type === "boolean") {
+            return `<label class="checkbox-row"><input type="checkbox" id="${escapeHtml(id)}" data-dyn-key="${escapeHtml(f.field_key)}" data-dyn-type="boolean" /><span>${escapeHtml(f.field_label)}</span></label>`;
+          }
+          if (f.field_type === "select") {
+            const opts = (f.options_json || []).map((o) => `<option value="${escapeHtml(o)}">${escapeHtml(o)}</option>`).join("");
+            return `<div class="field"><label class="label" for="${escapeHtml(id)}">${escapeHtml(f.field_label)}</label><select class="select" id="${escapeHtml(id)}" data-dyn-key="${escapeHtml(f.field_key)}" data-dyn-type="select"><option value="">Select...</option>${opts}</select></div>`;
+          }
+          const t = f.field_type === "number" ? "number" : f.field_type === "date" ? "date" : "text";
+          return `<div class="field"><label class="label" for="${escapeHtml(id)}">${escapeHtml(f.field_label)}</label><input class="input" type="${t}" id="${escapeHtml(id)}" data-dyn-key="${escapeHtml(f.field_key)}" data-dyn-type="${escapeHtml(f.field_type)}" /></div>`;
+        }).join("");
+      } catch {
+        customLogFields = [];
+      }
+    }
+
+    async function loadDailyLogs() {
+      const roleId = document.getElementById("logFilterRole").value;
+      const qs = roleId ? `?role_id=${encodeURIComponent(roleId)}` : "";
+      const tbody = document.getElementById("dailyLogsTableBody");
+      try {
+        logsCache = await api(withCompany(`/api/recruiter/daily-logs${qs}`));
+        if (!logsCache.length) {
+          tbody.innerHTML = `<tr><td colspan="7" class="empty-state">No daily logs recorded yet.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = logsCache.map((l) => `
+          <tr>
+            <td style="white-space:nowrap;"><strong>${escapeHtml(l.log_date)}</strong></td>
+            <td>${escapeHtml(l.role_title)}</td>
+            <td><span class="badge badge-teal">${l.applied_count}</span></td>
+            <td><span class="badge badge-sage">${l.attended_count}</span></td>
+            <td><span class="badge badge-rose">${l.rejected_count}</span></td>
+            <td class="hint" style="max-width:180px;">${escapeHtml(l.notes || "—")}</td>
+            <td style="white-space:nowrap;">
+              <button class="btn btn-secondary btn-sm" data-edit-log="${escapeHtml(l.id)}">Edit</button>
+              <button class="btn btn-danger btn-sm" data-delete-log="${escapeHtml(l.id)}">Delete</button>
+            </td>
+          </tr>`).join("");
+      } catch (err) {
+        toast("Could not load logs", err.message, true);
+      }
+    }
+
+    document.getElementById("logFilterRole").addEventListener("change", loadDailyLogs);
+
+    document.getElementById("dailyLogForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const roleId = document.getElementById("logRoleId").value;
+      if (!roleId) return toast("Create a job role first", "", true);
+
+      const extraFields = {};
+      document.querySelectorAll("[data-dyn-key]").forEach((el) => {
+        const key = el.dataset.dynKey;
+        const type = el.dataset.dynType;
+        if (type === "boolean") extraFields[key] = el.checked;
+        else if (type === "number") extraFields[key] = el.value === "" ? null : Number(el.value);
+        else if (el.value !== "") extraFields[key] = el.value;
+      });
+
+      try {
+        await api(withCompany("/api/recruiter/daily-logs"), {
+          method: "POST",
+          body: JSON.stringify({
+            role_id: roleId,
+            log_date: document.getElementById("logDate").value,
+            applied_count: Number(document.getElementById("logApplied").value || 0),
+            attended_count: Number(document.getElementById("logAttended").value || 0),
+            rejected_count: Number(document.getElementById("logRejected").value || 0),
+            extra_fields: extraFields,
+            notes: document.getElementById("logNotes").value.trim() || null,
+          }),
+        });
+        toast("KPI log saved", `${document.getElementById("logDate").value} updated.`);
+        await loadDailyLogs();
+      } catch (err) {
+        toast("Could not save log", err.message, true);
+      }
+    });
+
+    document.getElementById("dailyLogsTableBody").addEventListener("click", async (e) => {
+      const editBtn = e.target.closest("[data-edit-log]");
+      if (editBtn) {
+        const log = logsCache.find((x) => x.id === editBtn.dataset.editLog);
+        if (!log) return;
+        document.getElementById("logRoleId").value = log.role_id;
+        document.getElementById("logDate").value = log.log_date;
+        document.getElementById("logApplied").value = log.applied_count;
+        document.getElementById("logAttended").value = log.attended_count;
+        document.getElementById("logRejected").value = log.rejected_count;
+        document.getElementById("logNotes").value = log.notes || "";
+        const extras = log.extra_fields || {};
+        document.querySelectorAll("[data-dyn-key]").forEach((el) => {
+          const val = extras[el.dataset.dynKey];
+          if (el.dataset.dynType === "boolean") el.checked = Boolean(val);
+          else el.value = val ?? "";
+        });
+        toast("Loaded into form", "Update counts and click Save.");
+        return;
+      }
+      const delBtn = e.target.closest("[data-delete-log]");
+      if (delBtn) {
+        if (!confirm("Delete this daily log entry?")) return;
+        try {
+          await api(`/api/recruiter/daily-logs/${delBtn.dataset.deleteLog}`, { method: "DELETE" });
+          toast("Entry deleted");
+          await loadDailyLogs();
+        } catch (err) {
+          toast("Delete failed", err.message, true);
+        }
+      }
+    });
+
+    // ---------- Gate Summary & Live Staging Controls ----------
+    function formatRemaining(seconds, status) {
+      if (status === "COMPLETED") return "Finished";
+      const s = Number(seconds || 0);
+      if (s <= 0) return "Expired";
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      return `${h}h ${m}m left`;
+    }
+
+    async function loadStagingApplicants() {
+      const tbody = document.getElementById("stagingTableBody");
+      const params = new URLSearchParams();
+      const roleId = document.getElementById("gateRoleFilter").value;
+      const st = document.getElementById("gateStatusFilter").value;
+      if (roleId) params.set("role_id", roleId);
+      if (st) params.set("status", st);
+      const qs = params.toString() ? `?${params.toString()}` : "";
+
+      try {
+        const items = await api(withCompany(`/api/staging${qs}`));
+        stagingCache = items;
+        if (!items.length) {
+          tbody.innerHTML = `<tr><td colspan="7" class="empty-state">No applicants match this filter.</td></tr>`;
+          syncSelectAllState("[data-select-staging]", "selectAllStaging");
+          return;
+        }
+        const badgeMap = {
+          INVITED: "badge-teal",
+          REMINDED: "badge-amber",
+          COMPLETED: "badge-sage",
+          EXPIRED: "badge-rose",
+          RESCHEDULE_REQUESTED: "badge-amber",
+        };
+        tbody.innerHTML = items.map((item) => `
+          <tr>
+            <td>${item.status !== "COMPLETED" ? `<input type="checkbox" class="row-check" data-select-staging="${escapeHtml(item.id)}" ${selectedStagingIds.has(item.id) ? "checked" : ""} />` : ""}</td>
+            <td>
+              <div style="display:flex; align-items:center; gap:10px;">
+                <span class="avatar-circle teal">${escapeHtml(initials(item.full_name))}</span>
+                <div>
+                  <strong>${escapeHtml(item.full_name)}</strong>
+                  <div class="hint">${escapeHtml(item.email)} • ${escapeHtml(item.phone)}</div>
+                </div>
+              </div>
+            </td>
+            <td>${escapeHtml(item.role_title)}</td>
+            <td><span class="badge ${badgeMap[item.status] || "badge-ink"}">${escapeHtml(item.status.replace(/_/g, " "))}</span></td>
+            <td>
+              <strong style="font-size:0.82rem;">${escapeHtml(formatRemaining(item.remaining_seconds, item.status))}</strong>
+              <div class="hint">${escapeHtml(item.expires_at_ist || "—")}</div>
+              ${item.scheduled_for_ist ? `<div class="hint" style="color:var(--amber); font-weight:600;">Slot: ${escapeHtml(item.scheduled_for_ist)}</div>` : ""}
+            </td>
+            <td>
+              ${item.has_resume && item.resume_download_url
+                ? `<a class="btn btn-teal btn-sm" href="${escapeHtml(item.resume_download_url)}" target="_blank">Resume ↓</a>`
+                : `<span class="hint">—</span>`}
+            </td>
+            <td style="white-space:nowrap;">
+              <button class="btn btn-secondary btn-sm" data-copy-gate="${escapeHtml(item.interview_path)}">Copy Link</button>
+              ${item.status !== "COMPLETED"
+                ? `<button class="btn btn-teal btn-sm" data-send-staging-email="${escapeHtml(item.id)}">Email</button>`
+                : ""}
+              ${["INVITED", "REMINDED"].includes(item.status)
+                ? `<button class="btn btn-outline-amber btn-sm" data-remind-id="${escapeHtml(item.id)}">Remind</button>`
+                : ""}
+              ${item.status !== "COMPLETED"
+                ? `<button class="btn btn-primary btn-sm" data-extend-id="${escapeHtml(item.id)}">+48h</button>`
+                : ""}
+            </td>
+          </tr>`).join("");
+        syncSelectAllState("[data-select-staging]", "selectAllStaging");
+      } catch (err) {
+        toast("Could not load applicants", err.message, true);
+      }
+    }
+
+    async function loadGateSummary() {
+      const tbody = document.getElementById("gateTableBody");
+      try {
+        const rows = await api(withCompany("/api/recruiter/staging-summary"));
+        if (!rows.length) {
+          tbody.innerHTML = `<tr><td colspan="7" class="empty-state">No staged applicants yet. Share a role's /apply link or use Bulk Import.</td></tr>`;
+        } else {
+          tbody.innerHTML = rows.map((r) => `
+            <tr>
+              <td><strong>${escapeHtml(r.role_title)}</strong></td>
+              <td>${r.INVITED}</td>
+              <td>${r.REMINDED}</td>
+              <td><span class="badge badge-sage">${r.COMPLETED}</span></td>
+              <td><span class="badge badge-rose">${r.EXPIRED}</span></td>
+              <td><span class="badge badge-amber">${r.RESCHEDULE_REQUESTED}</span></td>
+              <td><strong>${r.total}</strong></td>
+            </tr>`).join("");
+        }
+      } catch (err) {
+        toast("Could not load gate summary", err.message, true);
+      }
+      await loadStagingApplicants();
+    }
+
+    document.getElementById("gateRoleFilter").addEventListener("change", loadStagingApplicants);
+    document.getElementById("gateStatusFilter").addEventListener("change", loadStagingApplicants);
+    document.getElementById("reloadGateBtn").addEventListener("click", loadGateSummary);
+
+    document.getElementById("sweepExpiredBtn").addEventListener("click", async () => {
+      try {
+        const res = await api(withCompany("/api/staging/sweep-expired"), { method: "POST" });
+        toast("Expiry sweep complete", `${res.expired_count} overdue invite(s) marked expired.`);
+        await loadGateSummary();
+      } catch (err) {
+        toast("Sweep failed", err.message, true);
+      }
+    });
+
+    document.getElementById("stagingTableBody").addEventListener("click", async (e) => {
+      const copyBtn = e.target.closest("[data-copy-gate]");
+      if (copyBtn) {
+        const url = `${window.location.origin}${copyBtn.dataset.copyGate}`;
+        navigator.clipboard?.writeText(url).then(
+          () => toast("Gate link copied", url),
+          () => toast("Copy manually", url)
+        );
+        return;
+      }
+      const emailBtn = e.target.closest("[data-send-staging-email]");
+      if (emailBtn) {
+        const item = stagingCache.find((x) => x.id === emailBtn.dataset.sendStagingEmail);
+        if (!item) return;
+        openSendEmailModal({
+          mode: "staging",
+          id: item.id,
+          name: item.full_name,
+          email: item.email,
+          roleTitle: item.role_title,
+          defaultTpl: item.status === "REMINDED" ? "REMINDER" : "INVITE",
+        });
+        return;
+      }
+      const remindBtn = e.target.closest("[data-remind-id]");
+      if (remindBtn) {
+        try {
+          await api(`/api/staging/${remindBtn.dataset.remindId}/remind`, { method: "POST" });
+          toast("Reminder logged", "Applicant status updated to Reminded.");
+          await loadGateSummary();
+        } catch (err) {
+          toast("Action failed", err.message, true);
+        }
+        return;
+      }
+      const extendBtn = e.target.closest("[data-extend-id]");
+      if (extendBtn) {
+        try {
+          await api(`/api/staging/${extendBtn.dataset.extendId}/extend`, {
+            method: "POST",
+            body: JSON.stringify({ hours: 48 }),
+          });
+          toast("Window extended", "Fresh 48-hour screening timer granted.");
+          await loadGateSummary();
+        } catch (err) {
+          toast("Extend failed", err.message, true);
+        }
+      }
+    });
+
+    // ---------- Bulk Import Applicants Modal ----------
+    document.getElementById("openBulkImportBtn").addEventListener("click", () => {
+      if (!rolesCache.length) return toast("Create a job role first", "", true);
+      document.getElementById("bulkImportForm").reset();
+      document.getElementById("bulkImportHours").value = "48";
+      document.getElementById("bulkImportFileLabel").textContent = "Click to browse CSV / Excel file";
+      document.getElementById("bulkImportError").classList.add("hidden");
+      document.getElementById("bulkImportResult").classList.add("hidden");
+      const currentFilter = document.getElementById("gateRoleFilter").value;
+      const roleSel = document.getElementById("bulkImportRole");
+      if (currentFilter && rolesCache.some((r) => r.id === currentFilter)) {
+        roleSel.value = currentFilter;
+      }
+      openModal("bulkImportModal");
+    });
+
+    document.getElementById("bulkImportFile").addEventListener("change", (e) => {
+      const f = e.target.files?.[0];
+      document.getElementById("bulkImportFileLabel").textContent = f ? f.name : "Click to browse CSV / Excel file";
+      document.getElementById("bulkImportError").classList.add("hidden");
+      document.getElementById("bulkImportResult").classList.add("hidden");
+    });
+
+    function renderBulkImportSummary(res) {
+      const box = document.getElementById("bulkImportResult");
+      const pills = res.dry_run
+        ? `<div class="pipeline-summary-pills" style="margin:0;">
+             <span class="badge badge-ink">Rows: ${res.total_rows}</span>
+             <span class="badge badge-sage">Ready: ${res.ready_count}</span>
+             <span class="badge badge-amber">Duplicates: ${res.skipped_duplicate_count}</span>
+             <span class="badge badge-rose">Errors: ${res.error_count}</span>
+           </div>`
+        : `<div class="pipeline-summary-pills" style="margin:0;">
+             <span class="badge badge-ink">Rows: ${res.total_rows}</span>
+             <span class="badge badge-sage">Imported: ${res.imported_count}</span>
+             <span class="badge badge-amber">Duplicates: ${res.skipped_duplicate_count}</span>
+             <span class="badge badge-rose">Errors: ${res.error_count}</span>
+           </div>
+           <div class="hint">Expires: <strong>${escapeHtml(res.expires_at_ist || "—")}</strong> • Select them in the Staged Applicants table to send bulk invites.</div>`;
+
+      const sampleHtml = res.dry_run && Array.isArray(res.sample_ready) && res.sample_ready.length
+        ? `<div><strong>Sample ready rows:</strong><ul class="import-issue-list">${res.sample_ready.map((r) =>
+            `<li>Row ${r.row}: ${escapeHtml(r.full_name)} (${escapeHtml(r.email)}) — ${escapeHtml(r.phone)}</li>`
+          ).join("")}</ul></div>`
+        : "";
+
+      const dupHtml = Array.isArray(res.duplicates) && res.duplicates.length
+        ? `<div><strong>Skipped duplicates${res.skipped_duplicate_count > 25 ? " (first 25)" : ""}:</strong><ul class="import-issue-list">${res.duplicates.map((d) =>
+            `<li>Row ${d.row}: ${escapeHtml(d.email)} — ${escapeHtml(d.reason)}</li>`
+          ).join("")}</ul></div>`
+        : "";
+
+      const errHtml = Array.isArray(res.errors) && res.errors.length
+        ? `<div><strong style="color:var(--rose-text);">Row errors${res.error_count > 25 ? " (first 25)" : ""}:</strong><ul class="import-issue-list">${res.errors.map((e) =>
+            `<li>Row ${e.row}${e.email ? ` (${escapeHtml(e.email)})` : ""}: ${escapeHtml(e.reason)}</li>`
+          ).join("")}</ul></div>`
+        : "";
+
+      box.innerHTML = pills + sampleHtml + dupHtml + errHtml;
+      box.classList.remove("hidden");
+    }
+
+    async function runBulkImport(dryRun) {
+      const errBox = document.getElementById("bulkImportError");
+      errBox.classList.add("hidden");
+
+      const roleId = document.getElementById("bulkImportRole").value;
+      const hours = document.getElementById("bulkImportHours").value;
+      const fileInput = document.getElementById("bulkImportFile");
+      const file = fileInput.files?.[0];
+
+      if (!roleId) {
+        errBox.textContent = "Please select a target job role.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+      if (!file) {
+        errBox.textContent = "Please choose a .csv or .xlsx file.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      const fd = new FormData();
+      fd.append("role_id", roleId);
+      fd.append("invite_hours", hours || "48");
+      fd.append("dry_run", dryRun ? "true" : "false");
+      fd.append("file", file);
+
+      const dryBtn = document.getElementById("bulkImportDryRunBtn");
+      const submitBtn = document.getElementById("bulkImportSubmitBtn");
+      dryBtn.disabled = true;
+      submitBtn.disabled = true;
+      if (dryRun) dryBtn.textContent = "Checking...";
+      else submitBtn.textContent = "Importing...";
+
+      try {
+        const res = await api("/api/bulk-import/upload", { method: "POST", body: fd });
+        renderBulkImportSummary(res);
+
+        if (!dryRun) {
+          if (res.imported_count > 0) {
+            toast("Import complete", `${res.imported_count} applicant(s) added to ${res.role_title}.`);
+            await loadGateSummary();
+          } else {
+            toast("Nothing imported", "All rows were duplicates or had errors.", true);
+          }
+        }
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove("hidden");
+      } finally {
+        dryBtn.disabled = false;
+        submitBtn.disabled = false;
+        dryBtn.textContent = "Preview (Dry Run)";
+        submitBtn.textContent = "Import Applicants →";
+      }
+    }
+
+    document.getElementById("bulkImportDryRunBtn").addEventListener("click", () => runBulkImport(true));
+    document.getElementById("bulkImportForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      runBulkImport(false);
+    });
+
+    // ---------- Email Templates & Outreach Tab ----------
+    function renderEmailStatus() {
+      const box = document.getElementById("emailStatusBadges");
+      const warn = document.getElementById("emailSmtpWarning");
+      if (!emailStatus) {
+        box.innerHTML = `<span class="badge badge-ink">Status unavailable</span>`;
+        return;
+      }
+      box.innerHTML = `
+        <span class="badge ${emailStatus.smtp_configured ? "badge-sage" : "badge-amber"}">
+          ${emailStatus.smtp_configured ? `SMTP Ready (${escapeHtml(emailStatus.from_email)})` : "SMTP Not Configured"}
+        </span>
+        <span class="badge ${emailStatus.auto_send_enabled ? "badge-teal" : "badge-ink"}">
+          Auto-Send: ${emailStatus.auto_send_enabled ? "ON" : "OFF"}
+        </span>`;
+      warn.classList.toggle("hidden", Boolean(emailStatus.smtp_configured));
+    }
+
+    function renderPlaceholderChips() {
+      const bar = document.getElementById("emailPlaceholderBar");
+      bar.innerHTML = (emailPlaceholders || []).map((p) => {
+        const token = "{" + "{" + escapeHtml(p.key) + "}" + "}";
+        return `<button type="button" class="chip-btn" data-insert-ph="${token}" title="${escapeHtml(p.label)}">${token}</button>`;
+      }).join("");
+    }
+
+    function populateTemplateEditor(tplType) {
+      activeTplType = tplType;
+      document.querySelectorAll("#emailTplTabs .tpl-tab-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tplType === tplType);
+      });
+      const tpl = emailTemplatesCache.find((t) => t.template_type === tplType);
+      if (!tpl) return;
+      document.getElementById("emailTplTitle").textContent = `${tplType} Template`;
+      const badge = document.getElementById("emailTplBadge");
+      badge.className = `badge ${tpl.is_default ? "badge-ink" : "badge-sage"}`;
+      badge.textContent = tpl.is_default ? "Starter Default" : "Customized";
+      document.getElementById("emailTplSubject").value = tpl.subject || "";
+      document.getElementById("emailTplCc").value = (tpl.cc_emails || []).join(", ");
+      document.getElementById("emailTplBody").value = tpl.body_html || "";
+    }
+
+    async function ensureEmailDataLoaded(force = false) {
+      if (!force && emailStatus && emailTemplatesCache.length && emailTemplatesCompanyId === activeCompanyId) {
+        return;
+      }
+      const [statusData, tplData] = await Promise.all([
+        api("/api/emails/status"),
+        api(withCompany("/api/emails/templates")),
+      ]);
+      emailStatus = statusData;
+      emailTemplatesCache = tplData.templates || [];
+      emailTemplatesCompanyId = tplData.company_id || activeCompanyId;
+      emailPlaceholders = tplData.placeholders || statusData.placeholders || [];
+      renderEmailStatus();
+      renderPlaceholderChips();
+    }
+
+    async function previewActiveTemplate() {
+      const ccVal = document.getElementById("emailTplCc").value.trim();
+      try {
+        const res = await api(withCompany(`/api/emails/templates/${encodeURIComponent(activeTplType)}/preview`), {
+          method: "POST",
+          body: JSON.stringify({
+            subject: document.getElementById("emailTplSubject").value,
+            body_html: document.getElementById("emailTplBody").value,
+            cc_emails: ccVal ? ccVal : [],
+          }),
+        });
+        document.getElementById("emailPreviewMeta").innerHTML = `
+          <div><strong>To:</strong> ${escapeHtml(res.to_email)}</div>
+          <div><strong>CC:</strong> ${res.cc_emails?.length ? escapeHtml(res.cc_emails.join(", ")) : "None"}</div>
+          <div><strong>Subject:</strong> ${escapeHtml(res.subject)}</div>`;
+        document.getElementById("emailPreviewFrame").srcdoc = res.body_html || "";
+      } catch (err) {
+        toast("Preview failed", err.message, true);
+      }
+    }
+
+    async function loadEmailHistory() {
+      const tbody = document.getElementById("emailHistoryBody");
+      try {
+        const rows = await api(withCompany("/api/emails/history?limit=40"));
+        if (!rows.length) {
+          tbody.innerHTML = `<tr><td colspan="5" class="empty-state">No email activity logged yet.</td></tr>`;
+          return;
+        }
+        const actionBadge = {
+          EMAIL_TEMPLATE_UPDATED: "badge-teal",
+          STAGING_EMAIL_SENT: "badge-sage",
+          CANDIDATE_EMAIL_SENT: "badge-sage",
+          EMAIL_BULK_SENT: "badge-sage",
+          EMAIL_AUTO_SENT: "badge-teal",
+          EMAIL_SEND_FAILED: "badge-rose",
+        };
+        tbody.innerHTML = rows.map((row) => {
+          const d = row.details || {};
+          const target = d.email || (d.sent_count != null ? `${d.sent_count} sent` : d.template_type || "—");
+          const ccStr = Array.isArray(d.cc) && d.cc.length ? ` • CC: ${d.cc.join(", ")}` : "";
+          const batchStr = d.failed_count != null ? ` (sent: ${d.sent_count}, failed: ${d.failed_count}, skipped: ${d.skipped_count})` : "";
+          const info = d.error
+            ? `Error: ${d.error}`
+            : `${d.template_type || ""}${d.subject ? ` — ${d.subject}` : ""}${batchStr}${ccStr}`;
+          return `
+            <tr>
+              <td class="hint" style="white-space:nowrap;">${escapeHtml(row.created_at_ist || formatDate(row.created_at))}</td>
+              <td><span class="badge ${actionBadge[row.action] || "badge-ink"}">${escapeHtml(row.action.replace(/_/g, " "))}</span></td>
+              <td><strong>${escapeHtml(target)}</strong></td>
+              <td class="hint" style="max-width:290px;">${escapeHtml(info || "—")}</td>
+              <td class="hint">${escapeHtml(row.actor_user_id || "system")}</td>
+            </tr>`;
+        }).join("");
+      } catch (err) {
+        toast("Could not load email log", err.message, true);
+      }
+    }
+
+    async function loadEmailsTab() {
+      try {
+        await ensureEmailDataLoaded(true);
+        populateTemplateEditor(activeTplType);
+        await Promise.all([previewActiveTemplate(), loadEmailHistory()]);
+      } catch (err) {
+        toast("Could not load emails tab", err.message, true);
+      }
+    }
+
+    document.getElementById("emailTplTabs").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-tpl-type]");
+      if (!btn) return;
+      populateTemplateEditor(btn.dataset.tplType);
+      previewActiveTemplate();
+    });
+
+    document.getElementById("emailPlaceholderBar").addEventListener("click", (e) => {
+      const chip = e.target.closest("[data-insert-ph]");
+      if (!chip) return;
+      const ta = document.getElementById("emailTplBody");
+      const token = chip.dataset.insertPh;
+      const start = ta.selectionStart ?? ta.value.length;
+      const end = ta.selectionEnd ?? ta.value.length;
+      ta.value = ta.value.slice(0, start) + token + ta.value.slice(end);
+      ta.focus();
+      ta.setSelectionRange(start + token.length, start + token.length);
+    });
+
+    document.getElementById("emailPreviewBtn").addEventListener("click", previewActiveTemplate);
+    document.getElementById("reloadEmailHistoryBtn").addEventListener("click", loadEmailHistory);
+
+    document.getElementById("emailTplForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("emailSaveBtn");
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+      const ccVal = document.getElementById("emailTplCc").value.trim();
+      try {
+        const saved = await api(withCompany(`/api/emails/templates/${encodeURIComponent(activeTplType)}`), {
+          method: "PUT",
+          body: JSON.stringify({
+            subject: document.getElementById("emailTplSubject").value.trim(),
+            body_html: document.getElementById("emailTplBody").value.trim(),
+            cc_emails: ccVal ? ccVal : [],
+          }),
+        });
+        const idx = emailTemplatesCache.findIndex((t) => t.template_type === activeTplType);
+        if (idx >= 0) emailTemplatesCache[idx] = saved;
+        else emailTemplatesCache.push(saved);
+        populateTemplateEditor(activeTplType);
+        toast("Template saved", `${activeTplType} template updated.`);
+        await Promise.all([previewActiveTemplate(), loadEmailHistory()]);
+      } catch (err) {
+        toast("Save failed", err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Save Template →";
+      }
+    });
+
+    // ---------- Single Send Email Modal ----------
+    function fillSendModalFields(tplType) {
+      const tpl = emailTemplatesCache.find((t) => t.template_type === tplType);
+      if (!tpl) return;
+      document.getElementById("sendEmailCc").value = (tpl.cc_emails || []).join(", ");
+      document.getElementById("sendEmailSubject").value = tpl.subject || "";
+      document.getElementById("sendEmailBody").value = tpl.body_html || "";
+    }
+
+    async function runSendModalRequest(dryRun) {
+      if (!sendModalContext) return;
+      const errBox = document.getElementById("sendEmailError");
+      errBox.classList.add("hidden");
+
+      const endpoint = sendModalContext.mode === "staging"
+        ? `/api/emails/staging/${encodeURIComponent(sendModalContext.id)}/send`
+        : `/api/emails/candidates/${encodeURIComponent(sendModalContext.id)}/send`;
+
+      const ccVal = document.getElementById("sendEmailCc").value.trim();
+      const bodyPayload = {
+        template_type: document.getElementById("sendEmailType").value,
+        cc_emails: ccVal ? ccVal : [],
+        subject_override: document.getElementById("sendEmailSubject").value,
+        body_html_override: document.getElementById("sendEmailBody").value,
+        dry_run: dryRun,
+      };
+
+      const btn = dryRun ? document.getElementById("sendEmailDryRunBtn") : document.getElementById("sendEmailSubmitBtn");
+      const oldLabel = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = dryRun ? "Rendering..." : "Sending...";
+
+      try {
+        const res = await api(endpoint, { method: "POST", body: JSON.stringify(bodyPayload) });
+        document.getElementById("sendEmailPreviewMeta").innerHTML = `
+          <div><strong>To:</strong> ${escapeHtml(res.to || sendModalContext.email)}</div>
+          <div><strong>CC:</strong> ${res.cc?.length ? escapeHtml(res.cc.join(", ")) : "None"}</div>
+          <div><strong>Subject:</strong> ${escapeHtml(res.subject || "")}</div>`;
+        document.getElementById("sendEmailPreviewFrame").srcdoc = res.body_html || "";
+
+        if (dryRun) return;
+
+        if (res.sent) {
+          toast("Email sent", res.message || `Sent to ${sendModalContext.email}.`);
+          if (sendModalContext.mode === "staging") {
+            await loadGateSummary();
+          } else {
+            if (openCandidateObj && res.mail_sent_status) {
+              openCandidateObj.mail_sent_status = res.mail_sent_status;
+              const badge = document.getElementById("candMailBadge");
+              if (badge) badge.textContent = `Mail: ${res.mail_sent_status}`;
+            }
+            await loadCandidates();
+          }
+          if (document.getElementById("tab-emails").classList.contains("active")) {
+            await loadEmailHistory();
+          }
+          closeModal("sendEmailModal");
+        } else {
+          errBox.textContent = res.message || res.error || "Email could not be sent.";
+          errBox.classList.remove("hidden");
+        }
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = oldLabel;
+      }
+    }
+
+    async function openSendEmailModal(ctx) {
+      sendModalContext = ctx;
+      document.getElementById("sendEmailError").classList.add("hidden");
+      document.getElementById("sendEmailTitle").textContent = `Email ${ctx.name}`;
+      document.getElementById("sendEmailSub").textContent = `${ctx.email} • ${ctx.roleTitle}`;
+
+      const typeSel = document.getElementById("sendEmailType");
+      const opts = ctx.mode === "staging"
+        ? [["INVITE", "Invite (48h Gate)"], ["REMINDER", "Reminder"]]
+        : [["SELECTION", "Selection / Next Steps"], ["REJECTION", "Rejection"]];
+      typeSel.innerHTML = opts.map(([val, lbl]) => `<option value="${val}">${lbl}</option>`).join("");
+      typeSel.value = ctx.defaultTpl;
+
+      openModal("sendEmailModal");
+
+      try {
+        await ensureEmailDataLoaded(false);
+        document.getElementById("sendEmailSmtpNotice").classList.toggle("hidden", Boolean(emailStatus?.smtp_configured));
+        fillSendModalFields(ctx.defaultTpl);
+        await runSendModalRequest(true);
+      } catch (err) {
+        const errBox = document.getElementById("sendEmailError");
+        errBox.textContent = err.message;
+        errBox.classList.remove("hidden");
+      }
+    }
+
+    document.getElementById("sendEmailType").addEventListener("change", (e) => {
+      fillSendModalFields(e.target.value);
+      runSendModalRequest(true);
+    });
+    document.getElementById("sendEmailDryRunBtn").addEventListener("click", () => runSendModalRequest(true));
+    document.getElementById("sendEmailForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      runSendModalRequest(false);
+    });
+
+    // ---------- Bulk Email Selection & Modal ----------
+    function updateBulkBars() {
+      document.getElementById("candBulkBar").classList.toggle("hidden", selectedCandidateIds.size === 0);
+      document.getElementById("candSelectedCount").textContent = `${selectedCandidateIds.size} candidate(s) selected`;
+      document.getElementById("stagingBulkBar").classList.toggle("hidden", selectedStagingIds.size === 0);
+      document.getElementById("stagingSelectedCount").textContent = `${selectedStagingIds.size} applicant(s) selected`;
+    }
+
+    document.getElementById("candidatesTableBody").addEventListener("change", (e) => {
+      const cb = e.target.closest("[data-select-cand]");
+      if (!cb) return;
+      if (cb.checked) selectedCandidateIds.add(cb.dataset.selectCand);
+      else selectedCandidateIds.delete(cb.dataset.selectCand);
+      syncSelectAllState("[data-select-cand]", "selectAllCands");
+      updateBulkBars();
+    });
+    document.getElementById("selectAllCands").addEventListener("change", (e) => {
+      document.querySelectorAll("[data-select-cand]").forEach((cb) => {
+        cb.checked = e.target.checked;
+        if (e.target.checked) selectedCandidateIds.add(cb.dataset.selectCand);
+        else selectedCandidateIds.delete(cb.dataset.selectCand);
+      });
+      updateBulkBars();
+    });
+    document.getElementById("clearCandSelBtn").addEventListener("click", () => {
+      selectedCandidateIds.clear();
+      document.getElementById("selectAllCands").checked = false;
+      document.querySelectorAll("[data-select-cand]").forEach((cb) => { cb.checked = false; });
+      updateBulkBars();
+    });
+
+    document.getElementById("stagingTableBody").addEventListener("change", (e) => {
+      const cb = e.target.closest("[data-select-staging]");
+      if (!cb) return;
+      if (cb.checked) selectedStagingIds.add(cb.dataset.selectStaging);
+      else selectedStagingIds.delete(cb.dataset.selectStaging);
+      syncSelectAllState("[data-select-staging]", "selectAllStaging");
+      updateBulkBars();
+    });
+    document.getElementById("selectAllStaging").addEventListener("change", (e) => {
+      document.querySelectorAll("[data-select-staging]").forEach((cb) => {
+        cb.checked = e.target.checked;
+        if (e.target.checked) selectedStagingIds.add(cb.dataset.selectStaging);
+        else selectedStagingIds.delete(cb.dataset.selectStaging);
+      });
+      updateBulkBars();
+    });
+    document.getElementById("clearStagingSelBtn").addEventListener("click", () => {
+      selectedStagingIds.clear();
+      document.getElementById("selectAllStaging").checked = false;
+      document.querySelectorAll("[data-select-staging]").forEach((cb) => { cb.checked = false; });
+      updateBulkBars();
+    });
+
+    function fillBulkCc(tplType) {
+      const tpl = emailTemplatesCache.find((t) => t.template_type === tplType);
+      document.getElementById("bulkEmailCc").value = (tpl?.cc_emails || []).join(", ");
+    }
+
+    async function runBulkRequest(dryRun) {
+      if (!bulkModalContext) return;
+      document.getElementById("bulkError").classList.add("hidden");
+      document.getElementById("bulkResultBox").classList.add("hidden");
+
+      const endpoint = bulkModalContext.mode === "staging"
+        ? withCompany("/api/emails/staging/bulk-send")
+        : withCompany("/api/emails/candidates/bulk-send");
+
+      const ccVal = document.getElementById("bulkEmailCc").value.trim();
+      const payload = {
+        template_type: document.getElementById("bulkEmailType").value,
+        cc_emails: ccVal ? ccVal : [],
+        skip_already_sent: document.getElementById("bulkSkipSent").checked,
+        dry_run: dryRun,
+      };
+      if (bulkModalContext.mode === "staging") payload.staging_ids = bulkModalContext.ids;
+      else payload.candidate_ids = bulkModalContext.ids;
+
+      const dryBtn = document.getElementById("bulkDryRunBtn");
+      const submitBtn = document.getElementById("bulkSubmitBtn");
+      const oldDryLabel = dryBtn.textContent;
+      const oldSubmitLabel = submitBtn.textContent;
+      dryBtn.disabled = true;
+      submitBtn.disabled = true;
+      if (dryRun) dryBtn.textContent = "Checking...";
+      else submitBtn.textContent = "Sending batch...";
+
+      try {
+        const res = await api(endpoint, { method: "POST", body: JSON.stringify(payload) });
+        const previewEmails = (res.recipients_preview || []).map((r) => r.email).slice(0, 6).join(", ");
+        document.getElementById("bulkPreviewMeta").innerHTML = `
+          <div><strong>Queued:</strong> ${res.would_send_count} &bull; <strong>Skipped:</strong> ${res.skipped_count}${previewEmails ? ` &bull; <strong>Sample:</strong> ${escapeHtml(previewEmails)}` : ""}</div>
+          ${res.sample_preview ? `<div><strong>First Subject:</strong> ${escapeHtml(res.sample_preview.subject)}</div>` : ""}`;
+        document.getElementById("bulkPreviewFrame").srcdoc =
+          res.sample_preview?.body_html || "<p style='font-family:sans-serif;color:#666;'>No eligible recipients matched.</p>";
+
+        if (dryRun) {
+          submitBtn.textContent = `Send to ${res.would_send_count} Recipient(s) →`;
+          submitBtn.disabled = res.would_send_count === 0;
+          return;
+        }
+
+        const failedDetail = Array.isArray(res.failed) && res.failed.length
+          ? ` (${res.failed.slice(0, 3).map((f) => `${f.email}: ${f.error}`).join("; ")})`
+          : "";
+        const box = document.getElementById("bulkResultBox");
+        box.textContent = `${res.message}${failedDetail}`;
+        box.className = `alert ${res.failed_count > 0 && res.sent_count === 0 ? "alert-error" : "alert-info"}`;
+        submitBtn.textContent = oldSubmitLabel;
+        submitBtn.disabled = res.would_send_count === 0;
+
+        if (res.sent_count > 0) {
+          toast("Bulk email finished", res.message);
+          if (bulkModalContext.mode === "staging") {
+            selectedStagingIds.clear();
+            document.getElementById("selectAllStaging").checked = false;
+            await loadGateSummary();
+          } else {
+            selectedCandidateIds.clear();
+            document.getElementById("selectAllCands").checked = false;
+            await loadCandidates();
+          }
+          updateBulkBars();
+          if (document.getElementById("tab-emails").classList.contains("active")) {
+            await loadEmailHistory();
+          }
+        }
+      } catch (err) {
+        const eBox = document.getElementById("bulkError");
+        eBox.textContent = err.message;
+        eBox.classList.remove("hidden");
+        submitBtn.textContent = oldSubmitLabel;
+        submitBtn.disabled = false;
+      } finally {
+        dryBtn.disabled = false;
+        dryBtn.textContent = oldDryLabel;
+      }
+    }
+
+    async function openBulkEmailModal(mode, ids) {
+      bulkModalContext = { mode, ids: [...ids] };
+      document.getElementById("bulkError").classList.add("hidden");
+      document.getElementById("bulkResultBox").classList.add("hidden");
+      document.getElementById("bulkEmailTitle").textContent =
+        mode === "staging" ? "Bulk Email Staged Applicants" : "Bulk Email Evaluated Candidates";
+      document.getElementById("bulkEmailSub").textContent =
+        `${ids.length} selected (sent individually — recipients won't see each other)`;
+
+      const sel = document.getElementById("bulkEmailType");
+      const opts = mode === "staging"
+        ? [["INVITE", "Invite (48h Gate)"], ["REMINDER", "Reminder"]]
+        : [["SELECTION", "Selection / Next Steps"], ["REJECTION", "Rejection"]];
+      sel.innerHTML = opts.map(([v, l]) => `<option value="${v}">${l}</option>`).join("");
+      openModal("bulkEmailModal");
+
+      try {
+        await ensureEmailDataLoaded(false);
+        document.getElementById("bulkSmtpNotice").classList.toggle("hidden", Boolean(emailStatus?.smtp_configured));
+        fillBulkCc(sel.value);
+        await runBulkRequest(true);
+      } catch (err) {
+        const eBox = document.getElementById("bulkError");
+        eBox.textContent = err.message;
+        eBox.classList.remove("hidden");
+      }
+    }
+
+    document.getElementById("openCandBulkBtn").addEventListener("click", () => {
+      if (selectedCandidateIds.size) openBulkEmailModal("candidate", selectedCandidateIds);
+    });
+    document.getElementById("openStagingBulkBtn").addEventListener("click", () => {
+      if (selectedStagingIds.size) openBulkEmailModal("staging", selectedStagingIds);
+    });
+    document.getElementById("bulkEmailType").addEventListener("change", (e) => {
+      fillBulkCc(e.target.value);
+      runBulkRequest(true);
+    });
+    document.getElementById("bulkSkipSent").addEventListener("change", () => runBulkRequest(true));
+    document.getElementById("bulkDryRunBtn").addEventListener("click", () => runBulkRequest(true));
+    document.getElementById("bulkEmailForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      runBulkRequest(false);
+    });
+
+    // ---------- Boot (Supports ?company_id=&tab=roles&role_id= from Admin Portal) ----------
+    (async function init() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const qCompanyId = urlParams.get("company_id") || "";
+      const qTab = urlParams.get("tab") || "";
+      const qRoleId = urlParams.get("role_id") || "";
+      const validTabs = new Set(["overview", "roles", "candidates", "logs", "gate", "emails"]);
+
+      if (USER_ROLE === "ADMIN") {
+        try {
+          const companies = await api("/api/admin/companies");
+          const sel = document.getElementById("adminCompanySwitch");
+          if (!companies.length) {
+            document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+            document.getElementById("noCompanyBanner").classList.remove("hidden");
+            sel.innerHTML = `<option value="">No companies</option>`;
+            return;
+          }
+          sel.innerHTML = companies.map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join("");
+          const matched = qCompanyId && companies.find((c) => c.id === qCompanyId);
+          const initialCompany = matched || companies[0];
+          activeCompanyId = initialCompany.id;
+          activeCompanyName = initialCompany.name;
+          sel.value = activeCompanyId;
+
+          sel.addEventListener("change", async () => {
+            activeCompanyId = sel.value;
+            const match = companies.find((c) => c.id === activeCompanyId);
+            activeCompanyName = match ? match.name : "";
+            emailTemplatesCache = [];
+            emailTemplatesCompanyId = "";
+            pipelineCandDetailsCache.clear();
+            showRolesGrid();
+            selectedStagingIds.clear();
+            selectedCandidateIds.clear();
+            document.getElementById("selectAllCands").checked = false;
+            document.getElementById("selectAllStaging").checked = false;
+            updateBulkBars();
+            ["candRoleFilter", "logFilterRole", "gateRoleFilter"].forEach((id) => {
+              document.getElementById(id).value = "";
+            });
+            const activeTab = document.querySelector(".rail-btn.active")?.dataset.tab || "overview";
+            if (!["overview", "roles", "emails"].includes(activeTab)) {
+              await loadRoles();
+            }
+            switchTab(activeTab);
+          });
+        } catch (err) {
+          toast("Company load failed", err.message, true);
+          return;
+        }
+      }
+
+      if (qTab && validTabs.has(qTab)) {
+        switchTab(qTab, Boolean(qTab === "roles" && qRoleId));
+        if (qTab === "roles" && qRoleId) {
+          await openRolePipeline(qRoleId);
+        }
+      } else {
+        await loadOverview();
+      }
+      await loadCustomLogFields();
+    })();
+
+    // ---------- Outreach Mail Bot (Company-Scoped, Duplicate-Safe) ----------
+    (function () {
+      const botPanel = document.getElementById("mailBotPanel");
+      const toggleBtn = document.getElementById("mailBotToggle");
+      const closeBtn = document.getElementById("mailBotClose");
+      const refreshBtn = document.getElementById("mailBotRefreshRoles");
+      const roleSelect = document.getElementById("mailBotRoleSelect");
+      const roleCountEl = document.getElementById("mailBotRoleCount");
+      const botLog = document.getElementById("mailBotLog");
+      const selBtn = document.getElementById("sendSelectedBotBtn");
+      const rejBtn = document.getElementById("sendRejectedBotBtn");
+
+      if (!botPanel || !toggleBtn) return;
+
+      let manualRoleOverride = "";
+      let botCompanyId = "";
+
+      function appendBotMsg(text) {
+        if (!text || !botLog) return;
+        const div = document.createElement("div");
+        div.textContent = text;
+        botLog.appendChild(div);
+        botLog.scrollTop = botLog.scrollHeight;
+      }
+
+      async function loadBotRoles(preferPipelineRole = true) {
+        const currentCompanyId = activeCompanyId || "";
+        const currentCompanyName = activeCompanyName || "";
+
+        if (!currentCompanyId) {
+          roleSelect.innerHTML = `<option value="">Select a company first</option>`;
+          if (roleCountEl) roleCountEl.textContent = "0 roles";
+          return;
+        }
+
+        if (currentCompanyId !== botCompanyId) {
+          botCompanyId = currentCompanyId;
+          manualRoleOverride = "";
+          roleSelect.innerHTML = `<option value="">Loading roles...</option>`;
+          if (roleCountEl) roleCountEl.textContent = "Loading...";
+        }
+
+        try {
+          const data = await api(withCompany("/api/recruiter/roles"));
+          const rawRoles = Array.isArray(data) ? data : (data.roles || []);
+          const roles = rawRoles.filter((r) => !r.company_id || String(r.company_id) === String(currentCompanyId));
+
+          roleSelect.innerHTML =
+            `<option value="">Select a job role...</option>` +
+            roles
+              .map((r) => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.title)}</option>`)
+              .join("");
+
+          if (roleCountEl) {
+            roleCountEl.textContent = currentCompanyName
+              ? `${currentCompanyName} · ${roles.length}`
+              : `${roles.length} role${roles.length === 1 ? "" : "s"}`;
+          }
+
+          if (manualRoleOverride && roles.some((r) => String(r.id) === String(manualRoleOverride))) {
+            roleSelect.value = manualRoleOverride;
+          } else if (preferPipelineRole && pipelineRoleId && roles.some((r) => String(r.id) === String(pipelineRoleId))) {
+            roleSelect.value = pipelineRoleId;
+          } else if (roles.length === 1) {
+            roleSelect.value = roles[0].id;
+          }
+        } catch (err) {
+          roleSelect.innerHTML = `<option value="">Could not load roles</option>`;
+          if (roleCountEl) roleCountEl.textContent = "Error";
+          appendBotMsg(`Role load failed: ${err.message}`);
+        }
+      }
+
+      roleSelect?.addEventListener("change", () => {
+        manualRoleOverride = roleSelect.value;
+      });
+
+      refreshBtn?.addEventListener("click", () => {
+        loadBotRoles(false);
+      });
+
+      toggleBtn.addEventListener("click", async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const opening = !botPanel.classList.contains("is-open");
+        botPanel.classList.toggle("is-open", opening);
+        if (opening) {
+          await loadBotRoles(true);
+        }
+      });
+
+      closeBtn?.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        botPanel.classList.remove("is-open");
+      });
+
+      async function triggerBotOutreach(targetStatus) {
+        const roleId = roleSelect.value || manualRoleOverride || pipelineRoleId || "";
+        if (!activeCompanyId) {
+          appendBotMsg("Please select a company first.");
+          return;
+        }
+        if (!roleId) {
+          appendBotMsg("Please pick a job role from the dropdown first.");
+          roleSelect.focus();
+          return;
+        }
+
+        const roleName = roleSelect.options[roleSelect.selectedIndex]?.text || "Selected role";
+        selBtn.disabled = true;
+        rejBtn.disabled = true;
+        appendBotMsg(`Sending ${targetStatus.toLowerCase()} emails for ${roleName}...`);
+
+        try {
+          const payload = {
+            role_id: roleId,
+            target_status: targetStatus,
+            company_id: activeCompanyId,
+          };
+          const data = await api("/api/recruiter/candidates/bot-outreach", {
+            method: "POST",
+            body: JSON.stringify(payload),
+          });
+          appendBotMsg(data.message || `Done: sent ${data.sent_count ?? 0}, skipped ${data.skipped_already_sent ?? 0}.`);
+          toast("Mail Bot completed", data.message || "Outreach finished.");
+
+          if (pipelineRoleId && String(pipelineRoleId) === String(roleId)) {
+            await loadPipelineCandidates(pipelineRoleId);
+          }
+          if (document.getElementById("tab-candidates")?.classList.contains("active")) {
+            await loadCandidates();
+          }
+          if (document.getElementById("tab-emails")?.classList.contains("active")) {
+            await loadEmailHistory();
+          }
+        } catch (err) {
+          appendBotMsg(`Outreach failed: ${err.message}`);
+          toast("Mail Bot failed", err.message, true);
+        } finally {
+          selBtn.disabled = false;
+          rejBtn.disabled = false;
+        }
+      }
+
+      selBtn?.addEventListener("click", () => triggerBotOutreach("SELECTED"));
+      rejBtn?.addEventListener("click", () => triggerBotOutreach("REJECTED"));
+
+      const adminSwitch = document.getElementById("adminCompanySwitch");
+      adminSwitch?.addEventListener("change", () => {
+        manualRoleOverride = "";
+        setTimeout(() => {
+          if (botPanel.classList.contains("is-open")) {
+            loadBotRoles(false);
+          }
+        }, 120);
+      });
+    })();
+  </script>
+</body>
+</html>

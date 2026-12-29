@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Screening Gate — Acquarius Hire Gate</title>
+  <link rel="icon" type="image/png" href="/static/img/acquarius-logo.png" />
+  <link rel="stylesheet" href="/static/css/bento.css" />
+  <style>
+    .gate-shell {
+      min-height: 100vh;
+      padding: 28px 18px 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .gate-brand {
+      width: 100%;
+      max-width: 780px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      color: #fff;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 0.96rem;
+      font-weight: 800;
+    }
+    .gate-brand .brand-wordmark {
+      text-decoration: none;
+      color: inherit;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+    .gate-card {
+      width: 100%;
+      max-width: 780px;
+      background: var(--ivory);
+      border-radius: var(--radius-shell);
+      padding: 32px;
+      box-shadow: var(--shadow-shell);
+      animation: fadeUp 0.25s ease;
+    }
+    .gate-hero {
+      border-radius: var(--radius-xl);
+      padding: 24px 26px;
+      background: linear-gradient(135deg, #fde8d6 0%, #f8dec9 100%);
+      border: 1px solid rgba(242, 164, 98, 0.35);
+      margin-bottom: 20px;
+    }
+    .timer-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .timer-cell {
+      background: rgba(255, 255, 255, 0.88);
+      border-radius: 15px;
+      padding: 14px 10px;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.95);
+    }
+    .timer-val {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: var(--amber);
+      line-height: 1.05;
+    }
+    .timer-lbl {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-subtle);
+      margin-top: 4px;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .meta-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 14px;
+    }
+    .meta-tile span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--ink-subtle);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+    }
+    .meta-tile strong {
+      font-size: 0.9rem;
+      color: var(--ink);
+    }
+    .row-2-dt {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    /* ---------- Live Interview Workspace ---------- */
+    .int-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: var(--radius-pill);
+      background: var(--ivory-3);
+      overflow: hidden;
+      margin: 10px 0 14px;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(90deg, var(--teal), var(--amber));
+      transition: width 0.25s ease;
+    }
+    .step-pills {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .step-pill {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .step-pill:hover {
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+    .step-pill.answered {
+      background: var(--sage-bg);
+      border-color: rgba(63, 88, 56, 0.35);
+      color: var(--sage-text);
+    }
+    .step-pill.current {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #fff;
+      box-shadow: 0 6px 14px rgba(200, 75, 9, 0.28);
+    }
+    .media-grid {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 14px;
+      margin-bottom: 12px;
+      align-items: start;
+    }
+    .cam-box {
+      position: relative;
+      background: #181614;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      aspect-ratio: 4 / 3;
+    }
+    .cam-box video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transform: scaleX(-1);
+    }
+    .cam-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: #e7dfd6;
+      background: #221f1c;
+    }
+    .rec-panel {
+      background: var(--ivory);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+    }
+    .rec-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .rec-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--amber);
+      margin-right: 6px;
+      animation: pulseRec 1s infinite;
+    }
+    .rec-error {
+      background: var(--rose-bg);
+      color: var(--rose-text);
+      border: 1px solid rgba(164, 48, 63, 0.25);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.78rem;
+      line-height: 1.4;
+    }
+    @keyframes pulseRec {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+    .question-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 18px;
+    }
+    .question-text {
+      margin: 12px 0 18px;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+    .step-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+    }
+    .nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .spinner-ring {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 4px solid var(--ivory-3);
+      border-top-color: var(--amber);
+      animation: spin 0.85s linear infinite;
+      margin: 0 auto 14px;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    @media (max-width: 680px) {
+      .gate-card { padding: 22px 18px; border-radius: 22px; }
+      .meta-grid, .row-2-dt, .media-grid { grid-template-columns: 1fr; }
+      .question-box { padding: 18px; }
+    }
+  </style>
+</head>
+<body data-token="{{ token }}">
+  <div class="gate-shell">
+    <div class="gate-brand">
+      <a href="/" class="brand-wordmark">Acquarius Hire Gate</a>
+      <span style="font-size:0.78rem; opacity:0.85; font-weight:600;" id="headerSubtitle">48-Hour Screening Gate</span>
+    </div>
+
+    <main class="gate-card">
+      <!-- 1. Initial Gate Loading -->
+      <div id="gateLoading" class="empty-state" style="padding:48px 16px;">Verifying your screening link...</div>
+
+      <!-- 2. Invalid Link -->
+      <div id="gateInvalid" class="hidden" style="text-align:center; padding:42px 16px;">
+        <span class="badge badge-rose" style="margin-bottom:10px;">Invalid Link</span>
+        <h1 class="section-title-lg" style="margin-bottom:8px;">Screening link not found</h1>
+        <p class="section-sub">Double-check the URL from your application confirmation or contact the recruiter.</p>
+      </div>
+
+      <!-- 3. Gate Overview + Auto-Reschedule -->
+      <div id="gateContent" class="hidden">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:14px;">
+          <div>
+            <div class="hint" id="gateCompany">—</div>
+            <h1 class="section-title-lg" id="gateRole">—</h1>
+          </div>
+          <span id="gateStatusBadge" class="badge badge-teal">—</span>
+        </div>
+
+        <div class="gate-hero">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+            <strong style="font-size:0.95rem;">Hello, <span id="gateCandidateName">—</span></strong>
+            <span class="hint" style="color:var(--ink-muted);">Expires: <strong id="gateExpiryIst">—</strong></span>
+          </div>
+
+          <div class="timer-grid" id="timerGrid">
+            <div class="timer-cell"><div class="timer-val" id="gHours">00</div><div class="timer-lbl">Hours Left</div></div>
+            <div class="timer-cell"><div class="timer-val" id="gMins">00</div><div class="timer-lbl">Minutes</div></div>
+            <div class="timer-cell"><div class="timer-val" id="gSecs">00</div><div class="timer-lbl">Seconds</div></div>
+          </div>
+        </div>
+
+        <div id="scheduledBanner" class="alert alert-info hidden"></div>
+
+        <div class="meta-grid">
+          <div class="meta-tile"><span>Applied On</span><strong id="gateApplied">—</strong></div>
+          <div class="meta-tile"><span>Questions</span><strong id="gateQuestions">—</strong></div>
+          <div class="meta-tile"><span>Email</span><strong id="gateEmail" style="word-break:break-all; font-size:0.8rem;">—</strong></div>
+        </div>
+
+        <div id="statusMessage" class="alert alert-info hidden"></div>
+
+        <!-- Active Interview Controls -->
+        <div id="activeControls" class="hidden">
+          <div class="card-ivory" style="margin-bottom:16px; font-size:0.84rem; color:var(--ink-muted);">
+            <strong style="color:var(--ink); display:block; margin-bottom:4px;">Before you start</strong>
+            Allow microphone access when prompted to record your voice answer for each question. Each question allows a single recording. Camera snapshots are captured automatically when available.
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" style="flex:1;" id="startInterviewBtn">Start AI Screening →</button>
+            <button type="button" class="btn btn-secondary" id="toggleRescheduleBtn">Reschedule Date</button>
+          </div>
+        </div>
+
+        <!-- Instant Auto-Reschedule Form -->
+        <div id="rescheduleBox" class="card hidden" style="margin-top:18px;">
+          <h3 class="section-heading" style="margin-bottom:6px;">Reschedule Automatically</h3>
+          <p class="section-sub" style="margin-bottom:14px;">
+            Pick your new date &amp; time (IST). A new screening link will be emailed to you and stays open for <strong>24 hours</strong> past your chosen slot.
+            <span id="rescheduleLimitNote" class="hint" style="display:block; margin-top:4px;"></span>
+          </p>
+          <form id="rescheduleForm" class="form-stack">
+            <div class="row-2-dt">
+              <div class="field">
+                <label class="label" for="scheduledDate">New Date (IST) *</label>
+                <input class="input" type="date" id="scheduledDate" required />
+              </div>
+              <div class="field">
+                <label class="label" for="scheduledTime">Preferred Time (IST) *</label>
+                <input class="input" type="time" id="scheduledTime" value="10:00" required />
+              </div>
+            </div>
+            <div class="field">
+              <label class="label" for="rescheduleReason">Note (optional)</label>
+              <textarea class="textarea" id="rescheduleReason" maxlength="500" style="min-height:66px;" placeholder="e.g., Currently traveling, available after work..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-teal btn-full" id="rescheduleSubmitBtn">Confirm New Date →</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- 3b. Reschedule Confirmation -->
+      <div id="rescheduleConfirmed" class="hidden" style="text-align:center; padding:32px 18px;">
+        <span class="badge badge-sage" style="margin-bottom:12px;">✓ Interview Rescheduled</span>
+        <h1 class="section-title-lg" style="margin-bottom:10px;">Interview rescheduled</h1>
+        <p class="section-sub" id="reschConfText" style="max-width:540px; margin:0 auto 22px; font-size:0.98rem; line-height:1.6; color:var(--ink);">
+          We have rescheduled the interview. The interview link has been shared to your email.
+        </p>
+
+        <div class="meta-grid" style="text-align:left; max-width:580px; margin:0 auto 20px;">
+          <div class="meta-tile"><span>New Date &amp; Time</span><strong id="reschConfDate">—</strong></div>
+          <div class="meta-tile"><span>Email</span><strong id="reschConfEmail" style="word-break:break-all; font-size:0.82rem;">—</strong></div>
+          <div class="meta-tile"><span>Valid Until</span><strong id="reschConfExpiry" style="font-size:0.82rem;">—</strong></div>
+        </div>
+
+        <div class="card-ivory" id="reschConfNote" style="max-width:580px; margin:0 auto; font-size:0.84rem; color:var(--ink-muted);">
+          Your previous link is no longer active. Please check your inbox (and Spam/Promotions folder) for the new screening link.
+        </div>
+      </div>
+
+      <!-- 4. Loading Tailored Questions -->
+      <div id="interviewLoading" class="hidden" style="text-align:center; padding:54px 20px;">
+        <div class="spinner-ring"></div>
+        <h2 style="margin:0 0 6px; font-size:1.25rem;">Preparing your screening questions...</h2>
+        <p class="section-sub">Loading core questions from the job description and your custom screening prompts.</p>
+      </div>
+
+      <!-- 5. Interactive Question-by-Question Session (Voice Only, Single Take) -->
+      <div id="interviewSession" class="hidden">
+        <div class="int-topbar">
+          <div>
+            <div class="hint" id="intCompany">—</div>
+            <h2 style="margin:0; font-size:1.22rem;" id="intRole">—</h2>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span class="badge badge-amber" id="intTimerBadge">--:--:-- left</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="intBackToGateBtn">Overview</button>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.8rem; color:var(--ink-muted); font-weight:600;">
+          <span id="intProgressText">0 of 0 answered</span>
+          <span id="intDraftStatus" class="hint">Ready</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="intProgressBar" style="width:0%"></div></div>
+
+        <div class="step-pills" id="intStepPills" aria-label="Question navigator"></div>
+
+        <div class="question-box">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+            <span class="badge badge-teal" id="intQuestionNumber">Question 1</span>
+            <span class="badge badge-ink" id="intQuestionSource">Core Role Question</span>
+          </div>
+          <div class="question-text" id="intQuestionText">—</div>
+
+          <div class="media-grid">
+            <div class="cam-box">
+              <video id="camPreview" autoplay muted playsinline></video>
+              <div class="cam-placeholder" id="camStatusOverlay">Camera starting...</div>
+            </div>
+            <div class="rec-panel">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                <strong style="font-size:0.86rem;" id="recStateLabel">Voice Answer</strong>
+                <span class="badge badge-ink" id="recMetaBadge">No recording yet</span>
+              </div>
+              <div class="rec-controls" id="recControls">
+                <button type="button" class="btn btn-primary btn-sm" id="startRecBtn">Record Answer</button>
+                <button type="button" class="btn btn-secondary btn-sm hidden" id="stopRecBtn">Stop &amp; Save</button>
+              </div>
+              <div id="recError" class="rec-error hidden"></div>
+              <audio id="audioPlayback" controls class="hidden" style="width:100%; height:34px;"></audio>
+              <div class="hint" id="recHint">One recording per question — up to 2 webcam snapshots are captured automatically when camera is available.</div>
+            </div>
+          </div>
+
+          <div class="step-status-row">
+            <span class="hint" id="stepUploadStatus">Voice answers are analyzed per question as you move forward.</span>
+          </div>
+        </div>
+
+        <div class="nav-row">
+          <button type="button" class="btn btn-secondary" id="intPrevBtn">← Previous</button>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-teal" id="intNextBtn">Next Question →</button>
+            <button type="button" class="btn btn-primary hidden" id="intSubmitBtn">Submit Interview →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. Evaluating Spinner -->
+      <div id="submittingOverlay" class="hidden" style="text-align:center; padding:54px 20px;">
+        <div class="spinner-ring"></div>
+        <h2 style="margin:0 0 6px; font-size:1.25rem;">Finalizing your evaluation...</h2>
+        <p class="section-sub">Scoring your responses against the job description. Please keep this tab open.</p>
+      </div>
+
+      <!-- 7. Candidate-Safe Completion Screen -->
+      <div id="interviewComplete" class="hidden" style="text-align:center; padding:26px 14px;">
+        <span class="badge badge-sage" style="margin-bottom:12px;">✓ Screening Completed</span>
+        <h1 class="section-title-lg" style="margin-bottom:8px;">Thank you, <span id="compName">—</span>!</h1>
+        <p class="section-sub" id="compMessage" style="max-width:520px; margin:0 auto 20px;">
+          Your screening has been submitted and forwarded to the recruiting team.
+        </p>
+
+        <div class="meta-grid" style="text-align:left; max-width:580px; margin:0 auto 20px;">
+          <div class="meta-tile"><span>Company</span><strong id="compCompany">—</strong></div>
+          <div class="meta-tile"><span>Role</span><strong id="compRole">—</strong></div>
+          <div class="meta-tile"><span>Submitted</span><strong id="compTime" style="font-size:0.82rem;">—</strong></div>
+        </div>
+
+        <div class="card-ivory" style="max-width:580px; margin:0 auto; font-size:0.85rem; color:var(--ink-muted);">
+          <strong id="compCount">0</strong> responses recorded. You can safely close this tab now.
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    const TOKEN = document.body.dataset.token;
+    const STORAGE_KEY = `hiregate_session_${TOKEN}`;
+
+    let timerHandle = null;
+    let gateData = null;
+    let questions = [];
+    let recordings = {};   // { [index]: { audioBase64, audioMime, snapshots, uploaded, shortValue } }
+    let currentIdx = 0;
+    let expiredLive = false;
+
+    // Camera + MediaRecorder state
+    let mediaStream = null;
+    let cameraEnabled = false;
+    let mediaRecorder = null;
+    let recChunks = [];
+    let recSnapshotTimers = [];
+    let activeSnapshots = [];
+    let isRecording = false;
+    let recElapsedTimer = null;
+    let recElapsedSec = 0;
+    let activeStopPromise = null;
+    let stopResolver = null;
+    const pendingUploads = {}; // { [index]: Promise<boolean> }
+
+    const SECTIONS = [
+      "gateLoading",
+      "gateInvalid",
+      "gateContent",
+      "rescheduleConfirmed",
+      "interviewLoading",
+      "interviewSession",
+      "submittingOverlay",
+      "interviewComplete",
+    ];
+
+    function showSection(id, subtitle = "48-Hour Screening Gate") {
+      SECTIONS.forEach((sec) => {
+        document.getElementById(sec).classList.toggle("hidden", sec !== id);
+      });
+      document.getElementById("headerSubtitle").textContent = subtitle;
+    }
+
+    function getIstDateOffset(daysOffset) {
+      const istNow = new Date(Date.now() + 5.5 * 3600 * 1000 + daysOffset * 86400 * 1000);
+      return istNow.toISOString().slice(0, 10);
+    }
+
+    function readDraft() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function saveDraft() {
+      try {
+        const metaMap = {};
+        Object.keys(recordings).forEach((k) => {
+          const r = recordings[k];
+          metaMap[k] = {
+            uploaded: Boolean(r.uploaded),
+            shortValue: r.shortValue || "",
+            snapshotCount: (r.snapshots || []).length,
+          };
+        });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ questions, recMeta: metaMap }));
+        document.getElementById("intDraftStatus").textContent = "Saved locally";
+      } catch {}
+    }
+
+    function clearDraft() {
+      try { localStorage.removeItem(STORAGE_KEY); } catch {}
+    }
+
+    function toast(title, sub = "", isError = false) {
+      const box = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      el.className = `toast ${isError ? "toast-error" : ""}`;
+      el.innerHTML = `<span class="toast-icon">${isError ? "!" : "✓"}</span><div><div class="toast-title"></div><div class="toast-sub"></div></div>`;
+      el.querySelector(".toast-title").textContent = title;
+      if (sub) el.querySelector(".toast-sub").textContent = sub;
+      else el.querySelector(".toast-sub").remove();
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 4200);
+    }
+
+    function setRecError(msg) {
+      const el = document.getElementById("recError");
+      if (!msg) {
+        el.textContent = "";
+        el.classList.add("hidden");
+      } else {
+        el.textContent = msg;
+        el.classList.remove("hidden");
+      }
+    }
+
+    function formatDuration(sec) {
+      const mm = String(Math.floor(sec / 60)).padStart(2, "0");
+      const ss = String(sec % 60).padStart(2, "0");
+      return `${mm}:${ss}`;
+    }
+
+    function startTimer(seconds) {
+      if (timerHandle) clearInterval(timerHandle);
+      const deadlineMs = Date.now() + Math.max(0, Number(seconds || 0)) * 1000;
+      const tick = () => {
+        const left = Math.max(0, Math.floor((deadlineMs - Date.now()) / 1000));
+        const hh = String(Math.floor(left / 3600)).padStart(2, "0");
+        const mm = String(Math.floor((left % 3600) / 60)).padStart(2, "0");
+        const ss = String(left % 60).padStart(2, "0");
+        document.getElementById("gHours").textContent = hh;
+        document.getElementById("gMins").textContent = mm;
+        document.getElementById("gSecs").textContent = ss;
+        document.getElementById("intTimerBadge").textContent = `${hh}:${mm}:${ss} left`;
+
+        if (left <= 0) {
+          clearInterval(timerHandle);
+          expiredLive = true;
+          document.getElementById("startInterviewBtn").disabled = true;
+          document.getElementById("intSubmitBtn").disabled = true;
+          document.getElementById("intTimerBadge").textContent = "Window expired";
+        } else {
+          expiredLive = false;
+        }
+      };
+      tick();
+      timerHandle = setInterval(tick, 1000);
+    }
+
+    function initDateBounds(maxDays = 14) {
+      const dateInput = document.getElementById("scheduledDate");
+      dateInput.min = getIstDateOffset(0);
+      dateInput.max = getIstDateOffset(maxDays);
+      if (!dateInput.value) dateInput.value = getIstDateOffset(1);
+    }
+
+    async function initMediaDevices() {
+      const overlay = document.getElementById("camStatusOverlay");
+      const video = document.getElementById("camPreview");
+      overlay.classList.remove("hidden");
+      overlay.textContent = "Requesting microphone & camera...";
+
+      if (!navigator.mediaDevices?.getUserMedia) {
+        mediaStream = null;
+        cameraEnabled = false;
+        overlay.textContent = "Mic/camera API unavailable in this browser.";
+        setRecError("This browser does not support voice recording. Open the link in Chrome or Edge.");
+        return;
+      }
+
+      if (mediaStream) {
+        const hasLiveAudio = mediaStream.getAudioTracks().some((t) => t.readyState === "live");
+        if (hasLiveAudio) {
+          if (cameraEnabled) overlay.classList.add("hidden");
+          return;
+        }
+        stopMediaDevices();
+      }
+
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: "user" },
+          audio: true,
+        });
+        video.srcObject = mediaStream;
+        cameraEnabled = mediaStream.getVideoTracks().some((t) => t.readyState === "live");
+        if (cameraEnabled) {
+          overlay.classList.add("hidden");
+        } else {
+          overlay.textContent = "Camera unavailable — voice-only mode active";
+        }
+        setRecError("");
+      } catch {
+        try {
+          mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+          video.srcObject = null;
+          cameraEnabled = false;
+          overlay.textContent = "Camera off — voice-only mode active";
+          setRecError("");
+        } catch (micErr) {
+          mediaStream = null;
+          cameraEnabled = false;
+          overlay.textContent = "Microphone blocked — allow mic access to record";
+          const reason = micErr?.name === "NotAllowedError"
+            ? "Microphone permission is blocked. Click the lock/site-settings icon beside the address bar, set Microphone to Allow, then reload."
+            : "No working microphone was detected. Connect a mic or headset and try again.";
+          setRecError(reason);
+        }
+      }
+    }
+
+    function clearRecTimers() {
+      recSnapshotTimers.forEach((t) => clearTimeout(t));
+      recSnapshotTimers = [];
+      if (recElapsedTimer) {
+        clearInterval(recElapsedTimer);
+        recElapsedTimer = null;
+      }
+    }
+
+    function stopMediaDevices() {
+      clearRecTimers();
+      if (mediaStream) {
+        mediaStream.getTracks().forEach((tr) => tr.stop());
+        mediaStream = null;
+      }
+      cameraEnabled = false;
+    }
+
+    function captureSnapshotBase64() {
+      if (!cameraEnabled || !mediaStream) return null;
+      const video = document.getElementById("camPreview");
+      if (!video.videoWidth || !video.videoHeight) return null;
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.min(video.videoWidth, 480);
+        canvas.height = Math.round((canvas.width / video.videoWidth) * video.videoHeight);
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        return canvas.toDataURL("image/jpeg", 0.65);
+      } catch {
+        return null;
+      }
+    }
+
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(String(reader.result || ""));
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    function isQuestionComplete(q) {
+      const rec = recordings[q.index];
+      return Boolean(rec && (rec.audioBase64 || rec.uploaded));
+    }
+
+    function countAnswered() {
+      return questions.filter(isQuestionComplete).length;
+    }
+
+    function uploadStepIfNeeded(q) {
+      if (!q) return Promise.resolve(true);
+      const rec = recordings[q.index];
+      if (!rec?.audioBase64) return Promise.resolve(Boolean(rec?.uploaded));
+      if (rec.uploaded) return Promise.resolve(true);
+      if (pendingUploads[q.index]) return pendingUploads[q.index];
+
+      const isCurrent = questions[currentIdx]?.index === q.index;
+      if (isCurrent) {
+        document.getElementById("stepUploadStatus").textContent = "Analyzing voice answer with AI...";
+      }
+
+      const task = (async () => {
+        try {
+          const res = await fetch(`/api/interview/${encodeURIComponent(TOKEN)}/answer`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              index: q.index,
+              question: q.question,
+              source: q.source === "custom" ? "custom" : "core",
+              answer: "",
+              audio_base64: rec.audioBase64,
+              audio_mime_type: rec.audioMime || "audio/webm",
+              snapshots: rec.snapshots || [],
+            }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            if (questions[currentIdx]?.index === q.index) {
+              document.getElementById("stepUploadStatus").textContent =
+                data.detail || "Upload failed — please retry or check connection.";
+            }
+            return false;
+          }
+          recordings[q.index] = {
+            ...rec,
+            uploaded: true,
+            shortValue: q.source === "custom" ? (data.short_value || "") : "",
+          };
+          saveDraft();
+          if (questions[currentIdx]?.index === q.index) {
+            renderRecordingPanel(q);
+            document.getElementById("stepUploadStatus").textContent =
+              q.source === "custom" && data.short_value
+                ? `Saved • Extracted: ${data.short_value}`
+                : "Saved & analyzed.";
+          }
+          return true;
+        } catch {
+          if (questions[currentIdx]?.index === q.index) {
+            document.getElementById("stepUploadStatus").textContent =
+              "Network error — will retry when submitting.";
+          }
+          return false;
+        } finally {
+          delete pendingUploads[q.index];
+        }
+      })();
+
+      pendingUploads[q.index] = task;
+      return task;
+    }
+
+    function renderRecordingPanel(q) {
+      const rec = recordings[q.index];
+      const hasRecorded = Boolean(rec && (rec.audioBase64 || rec.uploaded));
+      const meta = document.getElementById("recMetaBadge");
+      const audioEl = document.getElementById("audioPlayback");
+      const controls = document.getElementById("recControls");
+      const startBtn = document.getElementById("startRecBtn");
+      const stopBtn = document.getElementById("stopRecBtn");
+
+      const showStart = !isRecording && !hasRecorded;
+      const showStop = isRecording;
+      startBtn.classList.toggle("hidden", !showStart);
+      stopBtn.classList.toggle("hidden", !showStop);
+      controls.classList.toggle("hidden", !showStart && !showStop);
+
+      if (rec?.audioBase64) {
+        if (audioEl.getAttribute("src") !== rec.audioBase64) {
+          audioEl.src = rec.audioBase64;
+        }
+        audioEl.classList.remove("hidden");
+        const snapNote = (rec.snapshots || []).length ? ` • ${rec.snapshots.length} snap(s)` : "";
+        meta.className = "badge badge-sage";
+        meta.textContent = rec.uploaded ? `Saved${snapNote}` : `Recorded${snapNote}`;
+      } else if (rec?.uploaded) {
+        audioEl.classList.add("hidden");
+        meta.className = "badge badge-teal";
+        meta.textContent = q.source === "custom" && rec.shortValue
+          ? `Extracted: ${rec.shortValue}`
+          : "Saved";
+      } else {
+        audioEl.removeAttribute("src");
+        audioEl.classList.add("hidden");
+        meta.className = "badge badge-ink";
+        meta.textContent = isRecording ? "Recording..." : "No recording yet";
+      }
+    }
+
+    function renderQuestionView() {
+      if (!questions.length) return;
+      const q = questions[currentIdx];
+      const answeredCount = countAnswered();
+      const pct = Math.round((answeredCount / questions.length) * 100);
+
+      document.getElementById("intProgressText").textContent = `${answeredCount} of ${questions.length} answered`;
+      document.getElementById("intProgressBar").style.width = `${pct}%`;
+
+      document.getElementById("intStepPills").innerHTML = questions.map((item, idx) => {
+        const isCurrent = idx === currentIdx;
+        const isDone = isQuestionComplete(item);
+        const cls = isCurrent ? "current" : (isDone ? "answered" : "");
+        return `<button type="button" class="step-pill ${cls}" data-step-idx="${idx}" title="Question ${idx + 1}">${idx + 1}</button>`;
+      }).join("");
+
+      document.getElementById("intQuestionNumber").textContent = `Question ${currentIdx + 1} of ${questions.length}`;
+      const srcBadge = document.getElementById("intQuestionSource");
+      if (q.source === "custom") {
+        srcBadge.className = "badge badge-amber";
+        srcBadge.textContent = "Recruiter Question (Short Answer)";
+      } else {
+        srcBadge.className = "badge badge-ink";
+        srcBadge.textContent = "Core Role Question";
+      }
+
+      document.getElementById("intQuestionText").textContent = q.question;
+      if (!recordings[q.index]?.uploaded) {
+        document.getElementById("stepUploadStatus").textContent =
+          "Voice answers are analyzed per question as you move forward.";
+      } else {
+        document.getElementById("stepUploadStatus").textContent =
+          q.source === "custom" && recordings[q.index]?.shortValue
+            ? `Saved • Extracted: ${recordings[q.index].shortValue}`
+            : "Saved & analyzed.";
+      }
+
+      renderRecordingPanel(q);
+
+      document.getElementById("intPrevBtn").disabled = currentIdx === 0;
+      const isLast = currentIdx === questions.length - 1;
+      document.getElementById("intNextBtn").classList.toggle("hidden", isLast);
+      document.getElementById("intSubmitBtn").classList.toggle("hidden", !isLast);
+      document.getElementById("intSubmitBtn").disabled = expiredLive;
+    }
+
+    function createAudioRecorder(audioOnlyStream) {
+      if (typeof MediaRecorder === "undefined") {
+        throw new Error("MediaRecorder is not supported in this browser. Use Chrome or Edge.");
+      }
+      const preferredMimes = [
+        "audio/webm;codecs=opus",
+        "audio/webm",
+        "audio/ogg;codecs=opus",
+        "audio/mp4",
+      ];
+      const supported = preferredMimes.find((m) => {
+        try { return MediaRecorder.isTypeSupported(m); } catch { return false; }
+      }) || "";
+
+      if (supported) {
+        try {
+          return new MediaRecorder(audioOnlyStream, { mimeType: supported });
+        } catch {}
+      }
+      return new MediaRecorder(audioOnlyStream);
+    }
+
+    async function startRecording() {
+      if (isRecording) return;
+      const targetQ = questions[currentIdx];
+      if (!targetQ || isQuestionComplete(targetQ)) return;
+      setRecError("");
+
+      const hasLiveAudio = mediaStream && mediaStream.getAudioTracks().some((t) => t.readyState === "live");
+      if (!hasLiveAudio) {
+        await initMediaDevices();
+      }
+
+      const audioTracks = mediaStream
+        ? mediaStream.getAudioTracks().filter((t) => t.readyState === "live")
+        : [];
+      if (!audioTracks.length) {
+        const msg = "Microphone is unavailable or blocked. Allow microphone permission in your browser and try again.";
+        setRecError(msg);
+        toast("Microphone unavailable", msg, true);
+        return;
+      }
+
+      // Audio-only stream avoids Chrome/Edge NotSupportedError when video track is present
+      const audioOnlyStream = new MediaStream(audioTracks);
+
+      try {
+        mediaRecorder = createAudioRecorder(audioOnlyStream);
+      } catch (err) {
+        const msg = `Could not start voice recorder: ${err?.message || "Unsupported audio format."}`;
+        setRecError(msg);
+        toast("Recorder error", msg, true);
+        return;
+      }
+
+      recChunks = [];
+      activeSnapshots = [];
+
+      const firstSnap = captureSnapshotBase64();
+      if (firstSnap) activeSnapshots.push(firstSnap);
+
+      clearRecTimers();
+      recSnapshotTimers = [
+        setTimeout(() => {
+          const s = captureSnapshotBase64();
+          if (s && activeSnapshots.length < 2) activeSnapshots.push(s);
+        }, 4500),
+      ];
+
+      activeStopPromise = new Promise((resolve) => {
+        stopResolver = resolve;
+      });
+
+      mediaRecorder.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) recChunks.push(ev.data);
+      };
+
+      mediaRecorder.onerror = (ev) => {
+        clearRecTimers();
+        isRecording = false;
+        const msg = `Recording error: ${ev?.error?.message || "Check your microphone connection."}`;
+        setRecError(msg);
+        document.getElementById("recStateLabel").textContent = "Voice Answer";
+        renderRecordingPanel(questions[currentIdx] || targetQ);
+        if (stopResolver) {
+          stopResolver();
+          stopResolver = null;
+        }
+      };
+
+      mediaRecorder.onstop = async () => {
+        clearRecTimers();
+        isRecording = false;
+        document.getElementById("recStateLabel").textContent = "Voice Answer";
+
+        const capturedSnaps = activeSnapshots.slice(0, 2);
+        const mime = mediaRecorder?.mimeType || "audio/webm";
+        const blob = new Blob(recChunks, { type: mime });
+
+        if (!blob.size) {
+          setRecError("No audio was captured. Make sure your mic isn't muted and try recording again.");
+          renderRecordingPanel(questions[currentIdx] || targetQ);
+          if (stopResolver) {
+            stopResolver();
+            stopResolver = null;
+          }
+          return;
+        }
+
+        try {
+          const b64 = await blobToBase64(blob);
+          recordings[targetQ.index] = {
+            audioBase64: b64,
+            audioMime: blob.type || "audio/webm",
+            snapshots: capturedSnaps,
+            uploaded: false,
+            shortValue: "",
+          };
+          saveDraft();
+          renderQuestionView();
+        } catch {
+          setRecError("Could not process audio recording. Please try again.");
+        } finally {
+          if (stopResolver) {
+            stopResolver();
+            stopResolver = null;
+          }
+        }
+
+        await uploadStepIfNeeded(targetQ);
+      };
+
+      try {
+        mediaRecorder.start(250);
+        isRecording = true;
+        recElapsedSec = 0;
+        document.getElementById("recStateLabel").innerHTML = `<span class="rec-dot"></span>Recording... 00:00`;
+        recElapsedTimer = setInterval(() => {
+          recElapsedSec += 1;
+          document.getElementById("recStateLabel").innerHTML =
+            `<span class="rec-dot"></span>Recording... ${formatDuration(recElapsedSec)}`;
+        }, 1000);
+        renderRecordingPanel(targetQ);
+      } catch (err) {
+        clearRecTimers();
+        isRecording = false;
+        const msg = `Could not start recording: ${err?.message || "Microphone busy or blocked."}`;
+        setRecError(msg);
+        toast("Recording failed", msg, true);
+        if (stopResolver) {
+          stopResolver();
+          stopResolver = null;
+        }
+      }
+    }
+
+    async function stopRecordingAndWait() {
+      if (isRecording && mediaRecorder && mediaRecorder.state !== "inactive") {
+        const stopWait = activeStopPromise;
+        try {
+          mediaRecorder.stop();
+        } catch {
+          isRecording = false;
+          clearRecTimers();
+        }
+        if (stopWait) await stopWait;
+      }
+      const q = questions[currentIdx];
+      if (q) await uploadStepIfNeeded(q);
+    }
+
+    function renderGate(g) {
+      gateData = g;
+      document.title = `${g.role_title} | ${g.company_name} — Acquarius Hire Gate`;
+      document.getElementById("gateCompany").textContent = g.company_name;
+      document.getElementById("gateRole").textContent = g.role_title;
+      document.getElementById("gateCandidateName").textContent = g.full_name;
+      document.getElementById("gateExpiryIst").textContent = g.expires_at_ist || "—";
+      document.getElementById("gateApplied").textContent = g.applied_at_ist || "—";
+      document.getElementById("gateQuestions").textContent = `${g.question_count} Questions`;
+      document.getElementById("gateEmail").textContent = g.email;
+
+      const badge = document.getElementById("gateStatusBadge");
+      const badgeMap = {
+        INVITED: "badge-teal",
+        REMINDED: "badge-amber",
+        COMPLETED: "badge-sage",
+        EXPIRED: "badge-rose",
+        RESCHEDULE_REQUESTED: "badge-amber",
+      };
+      badge.className = `badge ${badgeMap[g.status] || "badge-ink"}`;
+      badge.textContent = g.status.replace(/_/g, " ");
+
+      const schedBanner = document.getElementById("scheduledBanner");
+      if (g.scheduled_for_ist && g.status !== "COMPLETED") {
+        schedBanner.textContent = `Rescheduled for ${g.scheduled_for_ist} (link valid until ${g.expires_at_ist}).`;
+        schedBanner.classList.remove("hidden");
+      } else {
+        schedBanner.classList.add("hidden");
+      }
+
+      const used = Number(g.reschedule_count || 0);
+      const maxAllowed = Number(g.max_reschedules || 2);
+      const remaining = Math.max(0, maxAllowed - used);
+      document.getElementById("rescheduleLimitNote").textContent =
+        `${remaining} of ${maxAllowed} self-reschedules remaining (up to ${g.max_reschedule_days || 14} days ahead).`;
+
+      initDateBounds(g.max_reschedule_days || 14);
+
+      const msgEl = document.getElementById("statusMessage");
+      const activeBox = document.getElementById("activeControls");
+      const reschBox = document.getElementById("rescheduleBox");
+      const toggleReschBtn = document.getElementById("toggleRescheduleBtn");
+
+      msgEl.classList.add("hidden");
+      activeBox.classList.add("hidden");
+      reschBox.classList.add("hidden");
+      toggleReschBtn.classList.toggle("hidden", !g.can_request_reschedule);
+
+      startTimer(g.remaining_seconds);
+
+      const draft = readDraft();
+      const startBtn = document.getElementById("startInterviewBtn");
+      startBtn.disabled = !g.can_start_interview;
+      startBtn.textContent = draft?.questions?.length ? "Resume AI Screening →" : "Start AI Screening →";
+
+      if (!g.company_active) {
+        msgEl.className = "alert alert-error";
+        msgEl.textContent = "This hiring workspace is currently paused. Please check back later.";
+        return;
+      }
+
+      if (g.status === "COMPLETED") {
+        clearDraft();
+        stopMediaDevices();
+        msgEl.className = "alert alert-info";
+        msgEl.style.background = "var(--sage-bg)";
+        msgEl.style.color = "var(--sage-text)";
+        msgEl.style.borderColor = "rgba(63,88,56,0.22)";
+        msgEl.textContent = "You have already completed this AI screening. The recruiting team will review your evaluation and follow up.";
+        return;
+      }
+
+      if (g.status === "RESCHEDULE_REQUESTED" || g.status === "EXPIRED") {
+        msgEl.className = g.status === "EXPIRED" ? "alert alert-error" : "alert alert-info";
+        msgEl.textContent = g.can_request_reschedule
+          ? "Pick a new date and time below to automatically reopen your screening link."
+          : "Your screening window has expired and the self-reschedule limit was reached. Please contact the recruiter.";
+        if (g.can_request_reschedule) reschBox.classList.remove("hidden");
+        return;
+      }
+
+      if (g.can_start_interview) {
+        activeBox.classList.remove("hidden");
+      }
+    }
+
+    async function loadGate() {
+      try {
+        const res = await fetch(`/api/apply/gate/${encodeURIComponent(TOKEN)}`);
+        if (!res.ok) { showSection("gateInvalid"); return; }
+        const data = await res.json();
+        showSection("gateContent");
+        renderGate(data);
+      } catch {
+        document.getElementById("gateLoading").textContent = "Network error while checking screening gate.";
+      }
+    }
+
+    async function openInterviewWorkspace(companyName, roleTitle) {
+      document.getElementById("intCompany").textContent = companyName;
+      document.getElementById("intRole").textContent = roleTitle;
+      const firstEmpty = questions.findIndex((q) => !isQuestionComplete(q));
+      currentIdx = firstEmpty >= 0 ? firstEmpty : 0;
+      showSection("interviewSession", "AI Screening Session");
+      await initMediaDevices();
+      renderQuestionView();
+    }
+
+    async function launchInterview() {
+      const cached = readDraft();
+      if (cached?.questions?.length && gateData?.can_start_interview) {
+        questions = cached.questions;
+        recordings = {};
+        Object.entries(cached.recMeta || {}).forEach(([k, m]) => {
+          recordings[k] = { uploaded: m.uploaded, shortValue: m.shortValue, snapshots: [] };
+        });
+        await openInterviewWorkspace(gateData.company_name, gateData.role_title);
+        toast("Draft restored", "Picking up where you left off.");
+        return;
+      }
+
+      showSection("interviewLoading", "Preparing Questions");
+      try {
+        const res = await fetch(`/api/interview/${encodeURIComponent(TOKEN)}/questions`);
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          toast("Cannot start screening", data.detail || "Please check your link status.", true);
+          await loadGate();
+          return;
+        }
+        questions = data.questions || [];
+        recordings = {};
+        if (!questions.length) {
+          toast("No questions available", "Please contact the recruiter.", true);
+          await loadGate();
+          return;
+        }
+        startTimer(data.remaining_seconds);
+        saveDraft();
+        await openInterviewWorkspace(data.company_name, data.role_title);
+      } catch {
+        toast("Network error", "Could not load interview questions.", true);
+        await loadGate();
+      }
+    }
+
+    async function submitInterview() {
+      await stopRecordingAndWait();
+
+      const missingIdx = questions.findIndex((q) => !isQuestionComplete(q));
+      if (missingIdx >= 0) {
+        currentIdx = missingIdx;
+        renderQuestionView();
+        toast("Voice answer required", `Please record your answer for Question ${missingIdx + 1} before submitting.`, true);
+        return;
+      }
+
+      // Ensure every recorded audio step finished uploading before finalizing
+      for (const q of questions) {
+        const rec = recordings[q.index];
+        if (rec?.audioBase64 && !rec.uploaded) {
+          await uploadStepIfNeeded(q);
+        }
+      }
+
+      const payload = {
+        answers: questions.map((q) => {
+          const rec = recordings[q.index] || {};
+          return {
+            question: q.question,
+            answer: q.source === "custom" ? (rec.shortValue || "") : "",
+            source: q.source === "custom" ? "custom" : "core",
+            snapshots: rec.snapshots || [],
+          };
+        }),
+      };
+
+      showSection("submittingOverlay", "Evaluating Responses");
+      try {
+        const res = await fetch(`/api/interview/${encodeURIComponent(TOKEN)}/finalize`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showSection("interviewSession", "AI Screening Session");
+          renderQuestionView();
+          toast("Submission failed", data.detail || "Please try again.", true);
+          return;
+        }
+        clearDraft();
+        stopMediaDevices();
+        if (timerHandle) clearInterval(timerHandle);
+        document.getElementById("compName").textContent = data.full_name || "Candidate";
+        document.getElementById("compRole").textContent = data.role_title || "—";
+        document.getElementById("compCompany").textContent = data.company_name || "—";
+        document.getElementById("compTime").textContent = data.completed_at_ist || "Just now";
+        document.getElementById("compCount").textContent = data.questions_answered ?? questions.length;
+        document.getElementById("compMessage").textContent = data.message || "Thank you! Your responses have been submitted.";
+        showSection("interviewComplete", "Screening Submitted");
+      } catch {
+        showSection("interviewSession", "AI Screening Session");
+        renderQuestionView();
+        toast("Network error", "Please retry submitting.", true);
+      }
+    }
+
+    // Event bindings
+    document.getElementById("startInterviewBtn").addEventListener("click", launchInterview);
+    document.getElementById("startRecBtn").addEventListener("click", startRecording);
+    document.getElementById("stopRecBtn").addEventListener("click", stopRecordingAndWait);
+
+    document.getElementById("intBackToGateBtn").addEventListener("click", async () => {
+      await stopRecordingAndWait();
+      showSection("gateContent");
+    });
+
+    document.getElementById("intStepPills").addEventListener("click", async (e) => {
+      const pill = e.target.closest("[data-step-idx]");
+      if (!pill) return;
+      await stopRecordingAndWait();
+      currentIdx = Number(pill.dataset.stepIdx);
+      setRecError("");
+      renderQuestionView();
+    });
+
+    document.getElementById("intPrevBtn").addEventListener("click", async () => {
+      if (currentIdx <= 0) return;
+      await stopRecordingAndWait();
+      currentIdx -= 1;
+      setRecError("");
+      renderQuestionView();
+    });
+
+    document.getElementById("intNextBtn").addEventListener("click", async () => {
+      if (currentIdx >= questions.length - 1) return;
+      await stopRecordingAndWait();
+      currentIdx += 1;
+      setRecError("");
+      renderQuestionView();
+    });
+
+    document.getElementById("intSubmitBtn").addEventListener("click", submitInterview);
+
+    document.getElementById("toggleRescheduleBtn").addEventListener("click", () => {
+      const box = document.getElementById("rescheduleBox");
+      box.classList.toggle("hidden");
+      if (!box.classList.contains("hidden")) document.getElementById("scheduledDate").focus();
+    });
+
+    document.getElementById("rescheduleForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("rescheduleSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "Scheduling...";
+      try {
+        const res = await fetch(`/api/apply/gate/${encodeURIComponent(TOKEN)}/reschedule`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            scheduled_date: document.getElementById("scheduledDate").value,
+            scheduled_time: document.getElementById("scheduledTime").value,
+            reason: document.getElementById("rescheduleReason").value.trim() || null,
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          toast("Could not reschedule", data.detail || "Please check the date and time.", true);
+          return;
+        }
+
+        clearDraft();
+        stopMediaDevices();
+        if (timerHandle) clearInterval(timerHandle);
+
+        const targetDate = data.scheduled_for_ist || "your selected date and time";
+        const targetEmail = data.email || gateData?.email || "your registered email";
+        const targetExpiry = data.expires_at_ist || "—";
+
+        const textEl = document.getElementById("reschConfText");
+        textEl.textContent = "";
+        textEl.append("We have rescheduled the interview to ");
+        const dateStrong = document.createElement("strong");
+        dateStrong.textContent = targetDate;
+        textEl.append(dateStrong);
+        textEl.append(". The interview link has been shared to your email: ");
+        const mailStrong = document.createElement("strong");
+        mailStrong.textContent = targetEmail;
+        textEl.append(mailStrong);
+        textEl.append(".");
+
+        document.getElementById("reschConfDate").textContent = targetDate;
+        document.getElementById("reschConfEmail").textContent = targetEmail;
+        document.getElementById("reschConfExpiry").textContent = targetExpiry;
+        document.getElementById("reschConfNote").textContent = data.reschedule_email_queued
+          ? "Your previous link is no longer active. Please check your inbox (and Spam/Promotions folder) for the new screening link."
+          : "Your previous link is no longer active. Automatic email delivery is currently unavailable — check your SMTP configuration.";
+
+        showSection("rescheduleConfirmed", "Interview Rescheduled");
+      } catch {
+        toast("Network error", "Could not reach server.", true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Confirm New Date →";
+      }
+    });
+
+    window.addEventListener("beforeunload", stopMediaDevices);
+    loadGate();
+  </script>
+</body>
+</html>

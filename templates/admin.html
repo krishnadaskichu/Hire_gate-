@@ -1,0 +1,1688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Portal — Acquarius Hire Gate</title>
+  <link rel="icon" type="image/png" href="/static/img/acquarius-logo.png" />
+  <link rel="stylesheet" href="/static/css/bento.css" />
+  <style>
+    .frame-brand .brand-wordmark {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      line-height: 1.12;
+      text-decoration: none;
+      color: inherit;
+      white-space: nowrap;
+    }
+    .frame-brand .brand-line-1 {
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+    .frame-brand .brand-line-2 {
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      opacity: 0.9;
+    }
+
+    .hero-teal {
+      position: relative;
+    }
+    .hero-brand-logo {
+      position: absolute;
+      top: 24px;
+      right: 28px;
+      width: 205px;
+      max-width: 40%;
+      height: auto;
+      object-fit: contain;
+      pointer-events: none;
+      user-select: none;
+      z-index: 2;
+    }
+    @media (max-width: 680px) {
+      .hero-brand-logo {
+        width: 130px;
+        top: 18px;
+        right: 18px;
+      }
+    }
+
+    /* ---------- Admin Company -> Roles -> Candidates Drill-Down ---------- */
+    .company-name-link,
+    .role-title-link {
+      background: none;
+      border: none;
+      padding: 0;
+      margin: 0;
+      font: inherit;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      text-align: left;
+    }
+    .company-name-link:hover,
+    .role-title-link:hover {
+      color: var(--amber);
+      text-decoration: underline;
+    }
+    .rank-item.clickable {
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+    .rank-item.clickable:hover {
+      background: var(--ivory);
+    }
+    .roles-admin-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .pipeline-summary-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .cand-name-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: none;
+      border: none;
+      padding: 2px 0;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+    }
+    .cand-name-btn:hover { color: var(--amber); }
+    .cand-chev {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--ivory);
+      border: 1px solid var(--border-strong);
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      transition: transform 0.16s ease, background 0.16s ease;
+    }
+    .cand-name-btn.expanded .cand-chev {
+      transform: rotate(90deg);
+      background: var(--amber-soft);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+    .pipeline-main-row.is-expanded td {
+      background: var(--ivory);
+      border-bottom-color: transparent;
+    }
+    .accordion-row td {
+      background: var(--ivory);
+      padding: 0 18px 18px !important;
+      border-bottom: 2px solid var(--border-strong);
+    }
+    .accordion-panel {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 18px;
+      display: grid;
+      gap: 14px;
+    }
+    .accordion-action-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .decision-btn {
+      padding: 7px 13px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .decision-btn:hover { border-color: var(--amber); color: var(--amber); }
+    .decision-btn.active-PENDING { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); }
+    .decision-btn.active-SHORTLISTED { background: var(--teal-soft); border-color: var(--teal); color: var(--teal); }
+    .decision-btn.active-SELECTED { background: var(--sage-bg); border-color: var(--sage-text); color: var(--sage-text); }
+    .decision-btn.active-REJECTED { background: var(--rose-bg); border-color: var(--rose-text); color: var(--rose-text); }
+    .btn-select-ok {
+      background: var(--sage-bg);
+      color: var(--sage-text);
+      border: 1px solid var(--sage-text);
+    }
+    .btn-select-ok:hover,
+    .btn-select-ok.is-active {
+      background: var(--sage-text);
+      color: #fff;
+    }
+    .btn-reject-no {
+      background: var(--rose-bg);
+      color: var(--rose-text);
+      border: 1px solid var(--rose-text);
+    }
+    .btn-reject-no:hover,
+    .btn-reject-no.is-active {
+      background: var(--rose-text);
+      color: #fff;
+    }
+    .resume-btn-group {
+      display: inline-flex;
+      gap: 6px;
+      flex-wrap: nowrap;
+      align-items: center;
+    }
+    .status-select {
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      outline: none;
+    }
+    .status-select option { background: #fff; color: #262320; font-weight: 600; }
+    .status-select.status-PENDING { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); }
+    .status-select.status-SHORTLISTED { background: var(--teal-soft); border-color: var(--teal); color: var(--teal); }
+    .status-select.status-SELECTED { background: var(--sage-bg); border-color: var(--sage-text); color: var(--sage-text); }
+    .status-select.status-REJECTED { background: var(--rose-bg); border-color: var(--rose-text); color: var(--rose-text); }
+    .bullet-list {
+      margin: 6px 0 0;
+      padding-left: 18px;
+      font-size: 0.86rem;
+      color: var(--ink);
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body data-can-manage-admins="{{ 'true' if can_manage_admins else 'false' }}" data-can-manage-companies="{{ 'true' if can_manage_companies else 'false' }}">
+  <div class="frame-outer">
+    <!-- Top Left Brand -->
+    <div class="frame-brand">
+      <a href="/admin" class="brand-wordmark">
+        <span class="brand-line-1">Acquarius</span>
+        <span class="brand-line-2">Hire Gate</span>
+      </a>
+    </div>
+
+    <!-- Slate Shell Top Navigation -->
+    <header class="shell-topbar">
+      <div class="top-left-group">
+        <span class="company-badge-shell">Admin Control</span>
+      </div>
+
+      <nav class="shell-nav" aria-label="Admin navigation">
+        <button class="shell-nav-btn active" data-tab="overview">Dashboard</button>
+        <button class="shell-nav-btn" data-tab="companies">Companies</button>
+        <button class="shell-nav-btn" data-tab="users">Users</button>
+        <a class="shell-nav-btn" href="/recruiter">Job Roles ↗</a>
+      </nav>
+
+      <div class="shell-right-group">
+        <a href="/docs" target="_blank" class="shell-back-pill">API Docs</a>
+        <div class="user-pill-shell">
+          <span class="avatar-mini">{{ user_initials }}</span>
+          <span>{{ user_id }}</span>
+        </div>
+        <button class="shell-back-pill" id="logoutBtn">Exit</button>
+      </div>
+    </header>
+
+    <!-- Slim Left Rail -->
+    <aside class="shell-rail">
+      <button class="rail-btn active" data-tab="overview">
+        <span class="rail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
+        <span>Overview</span>
+      </button>
+      <button class="rail-btn" data-tab="companies">
+        <span class="rail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg></span>
+        <span>Tenants</span>
+      </button>
+      <button class="rail-btn" data-tab="users">
+        <span class="rail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+        <span>Users</span>
+      </button>
+      <button class="rail-btn" data-tab="fields">
+        <span class="rail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
+        <span>Fields</span>
+      </button>
+      <button class="rail-btn" data-tab="audit">
+        <span class="rail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></span>
+        <span>Audit</span>
+      </button>
+
+      <div class="rail-bottom">
+        <button class="rail-avatar-btn" id="openMyPwModal" title="Change password">{{ user_initials }}</button>
+      </div>
+    </aside>
+
+    <!-- Ivory Rounded Canvas -->
+    <main class="workspace-canvas">
+      <!-- TAB 1: Overview -->
+      <section id="tab-overview" class="tab-panel active">
+        <div class="hero-grid">
+          <div class="hero-teal">
+            <div class="hero-teal-top">
+              <div class="hero-eyebrow">Active companies</div>
+              <div class="hero-big-num" id="statActiveCompanies">0</div>
+
+              <div class="hero-mini-stats">
+                <div class="hero-mini-row">
+                  <span class="hero-mini-icon">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                  </span>
+                  <div>
+                    <div class="hero-mini-label">Recruiters / Admins</div>
+                    <div class="hero-mini-value" id="statAccountsPair">0 / 0</div>
+                  </div>
+                </div>
+                <div class="hero-mini-row">
+                  <span class="hero-mini-icon">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+                  </span>
+                  <div>
+                    <div class="hero-mini-label">Open Roles / Evaluated</div>
+                    <div class="hero-mini-value" id="statRolesEvalPair">0 / 0</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <img
+              src="/static/img/acquarius-wordmark.png"
+              alt="Acquarius"
+              class="hero-brand-logo"
+            />
+
+            <svg class="hero-illustration" viewBox="0 0 260 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <ellipse cx="145" cy="202" rx="92" ry="10" fill="#262320" opacity="0.1"/>
+              <path d="M38 148H116M52 148V198M104 148V198" stroke="#262320" stroke-width="2" stroke-linecap="round"/>
+              <rect x="64" y="114" width="48" height="32" rx="4" fill="#FAF6F1" stroke="#262320" stroke-width="2"/>
+              <path d="M74 126H100M74 134H92" stroke="#2F7D8D" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="152" cy="66" r="15" fill="#FAF6F1" stroke="#262320" stroke-width="2"/>
+              <path d="M146 65C146 61 158 61 158 65" stroke="#262320" stroke-width="1.6" stroke-linecap="round"/>
+              <path d="M128 198L136 142M176 198L168 142" stroke="#262320" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M128 142C128 106 138 88 152 88C166 88 176 106 176 142Z" fill="#FAF6F1" stroke="#262320" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M132 104L114 116L99 112" stroke="#262320" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="96" cy="96" r="9" fill="#FCE8D8" stroke="#262320" stroke-width="1.6"/>
+              <path d="M214 198V172M214 172C206 160 209 148 219 144C225 154 222 166 214 172Z" stroke="#262320" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="202" y="182" width="24" height="20" rx="4" fill="#FCE8D8" stroke="#262320" stroke-width="2"/>
+            </svg>
+
+            <button class="hero-corner-btn" data-jump="companies">+ Onboard Company &rsaquo;</button>
+          </div>
+
+          <div class="hero-apricot">
+            <div>
+              <div class="apricot-top">
+                <div>
+                  <div class="apricot-title">Workspace Readiness</div>
+                  <div class="apricot-rate">
+                    <span id="adminRateValue">0</span><span style="font-size:1.45rem;">%</span>
+                    <span class="apricot-delta">active</span>
+                  </div>
+                </div>
+                <div class="gauge-wrap">
+                  <svg viewBox="0 0 100 100" width="96" height="96">
+                    <circle cx="50" cy="50" r="38" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="10"/>
+                    <circle id="adminGaugeArc" cx="50" cy="50" r="38" fill="none" stroke="#c84b09" stroke-width="10" stroke-linecap="round"
+                      stroke-dasharray="238.76" stroke-dashoffset="238.76" transform="rotate(-90 50 50)" style="transition:stroke-dashoffset 0.55s ease;"/>
+                    <circle cx="50" cy="50" r="5" fill="#f2a462"/>
+                  </svg>
+                </div>
+              </div>
+              <p class="apricot-copy" id="adminRateCopy">
+                Click any company below to inspect its <strong>job roles &amp; candidates</strong>, or jump into the recruiter workspace.
+              </p>
+            </div>
+
+            <a href="/recruiter" class="apricot-cta-card">
+              <div class="apricot-cta-text">
+                Open Job Roles &amp; JD Uploads
+                <span class="apricot-cta-sub" id="statCustomFieldsSub">0 custom fields configured</span>
+              </div>
+              <span class="circle-arrow-btn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+              </span>
+            </a>
+          </div>
+        </div>
+
+        <div class="bento-3">
+          <!-- Column 1: Platform Pulse -->
+          <div>
+            <h3 class="section-heading">Platform Snapshot</h3>
+            <div class="card">
+              <div class="kpi-card-top">
+                <div class="kpi-lead">
+                  <span class="amber-badge-sq">AI</span>
+                  <div>
+                    <div class="display-num" style="font-size:1.3rem; font-weight:700; line-height:1.1;" id="statStagingTotal">0</div>
+                    <div class="hint">Candidates in 48h staging</div>
+                  </div>
+                </div>
+              </div>
+              <div class="gate-row">
+                <div class="gate-top"><span>Total Companies</span><strong id="snapCompanies">0</strong></div>
+                <div class="gate-track"><div class="gate-fill" id="barCompanies" style="width:0%"></div></div>
+              </div>
+              <div class="gate-row">
+                <div class="gate-top"><span>Open Job Roles</span><strong id="snapRoles">0</strong></div>
+                <div class="gate-track"><div class="gate-fill amber" id="barRoles" style="width:0%"></div></div>
+              </div>
+              <div class="gate-row">
+                <div class="gate-top"><span>Evaluated Candidates</span><strong id="snapEval">0</strong></div>
+                <div class="gate-track"><div class="gate-fill sage" id="barEval" style="width:0%"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Column 2: Registered Companies (Click to view job roles) -->
+          <div>
+            <h3 class="section-heading">Companies <button class="btn btn-secondary btn-sm" data-jump="companies">Manage</button></h3>
+            <div class="card" style="padding:14px;">
+              <div class="rank-list" id="overviewCompaniesList">
+                <div class="empty-state">Loading companies...</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Column 3: Recent Audit Activity -->
+          <div>
+            <h3 class="section-heading">Recent Activity <button class="btn btn-secondary btn-sm" data-jump="audit">View all</button></h3>
+            <div class="card" style="padding:14px;">
+              <div class="rank-list" id="recentAuditList">
+                <div class="empty-state">Loading activity...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: Companies (with inline Company -> Roles -> Candidates drill-down) -->
+      <section id="tab-companies" class="tab-panel">
+        <!-- Sub-view A: Companies List & Add Form -->
+        <div id="companiesMainView">
+          <div class="section-header-bar">
+            <div>
+              <h1 class="section-title-lg">Companies</h1>
+              <p class="section-sub">Click a company name to view its job roles and manage candidates, or onboard a new workspace.</p>
+            </div>
+          </div>
+          <div class="bento-split">
+            <div class="card">
+              <h3 class="section-heading">Add Company</h3>
+              <form id="companyForm" class="form-stack">
+                <div class="field">
+                  <label class="label" for="companyName">Company Name</label>
+                  <input class="input" type="text" id="companyName" placeholder="e.g., Acquarius Capstorm" required />
+                </div>
+                <div class="field">
+                  <label class="label" for="companySlug">Slug (optional)</label>
+                  <input class="input" type="text" id="companySlug" placeholder="auto-generated if blank" />
+                  <span class="hint">Preview: <span class="code-pill" id="slugPreview">—</span></span>
+                </div>
+                <div class="field">
+                  <label class="label" for="companyLogo">Logo URL (optional)</label>
+                  <input class="input" type="url" id="companyLogo" placeholder="https://example.com/logo.png" />
+                </div>
+                <button type="submit" class="btn btn-primary btn-full" id="createCompanyBtn">Create Company →</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <h3 class="section-heading">Registered Tenants</h3>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Company</th>
+                      <th>Slug</th>
+                      <th>Access</th>
+                      <th>Created</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="companiesTableBody">
+                    <tr><td colspan="5" class="empty-state">Loading...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-view B: Selected Company's Job Roles -->
+        <div id="companyRolesView" class="hidden">
+          <div class="section-header-bar">
+            <div>
+              <button type="button" class="btn btn-secondary btn-sm" id="backToCompaniesBtn" style="margin-bottom:10px;">← Back to Companies</button>
+              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <h1 class="section-title-lg" id="crCompanyTitle" style="margin:0;">Company</h1>
+                <span class="badge badge-teal" id="crRoleCountBadge">0 Job Roles</span>
+              </div>
+              <p class="section-sub">Select any job role below to view its candidates, feedback, resumes, and Select/Reject controls.</p>
+            </div>
+            <div class="filter-bar">
+              <div class="search-pill">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="crRoleSearch" placeholder="Search job roles..." />
+              </div>
+              <a class="btn btn-secondary btn-sm" id="crOpenRecruiterLink" href="/recruiter">Open in Recruiter Portal ↗</a>
+            </div>
+          </div>
+
+          <div class="pipeline-summary-pills" id="crSummaryPills"></div>
+
+          <div class="roles-admin-grid" id="crRolesContainer">
+            <div class="card empty-state">Loading job roles...</div>
+          </div>
+        </div>
+
+        <!-- Sub-view C: Selected Job Role's Candidates (Inline Accordion Feedback + Select/Reject) -->
+        <div id="adminRolePipelineView" class="hidden">
+          <div class="section-header-bar">
+            <div>
+              <button type="button" class="btn btn-secondary btn-sm" id="backToCompanyRolesBtn" style="margin-bottom:10px;">← Back to Job Roles</button>
+              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <h1 class="section-title-lg" id="apRoleTitle" style="margin:0;">Job Role</h1>
+                <span class="badge badge-ink" id="apRoleState">—</span>
+              </div>
+              <p class="section-sub" id="apCompanySub">Change status directly from the dropdown, or click any candidate's name to expand their 4-point feedback and highlights.</p>
+            </div>
+            <div class="filter-bar">
+              <div class="search-pill">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="apSearch" placeholder="Search name, phone, email..." />
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="apRefreshBtn">Refresh</button>
+              <button type="button" class="btn btn-teal btn-sm" id="apExportXlsxBtn">Export Excel ↓</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="apExportCsvBtn">Export CSV ↓</button>
+            </div>
+          </div>
+
+          <div class="pipeline-summary-pills" id="apCountPills"></div>
+
+          <div style="margin-bottom:14px;">
+            <div class="underline-tabs" id="apStatusTabs">
+              <button class="utab active" data-apstatus="">All</button>
+              <button class="utab" data-apstatus="PENDING">Pending</button>
+              <button class="utab" data-apstatus="SELECTED">Selected</button>
+              <button class="utab" data-apstatus="REJECTED">Rejected</button>
+              <button class="utab" data-apstatus="SHORTLISTED">Shortlisted</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Phone</th>
+                    <th>Email ID</th>
+                    <th>Score</th>
+                    <th>Status</th>
+                    <th>Resume</th>
+                  </tr>
+                </thead>
+                <tbody id="apTableBody">
+                  <tr><td colspan="6" class="empty-state">Select a job role to view candidates.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: Users & Roles -->
+      <section id="tab-users" class="tab-panel">
+        <div class="section-header-bar">
+          <div>
+            <h1 class="section-title-lg">Users &amp; Roles</h1>
+            <p class="section-sub">Create company recruiter logins or delegate admin access.</p>
+          </div>
+          <div class="filter-bar">
+            <select class="select" id="filterUserRole">
+              <option value="">All roles</option>
+              <option value="RECRUITER">Recruiters</option>
+              <option value="ADMIN">Admins</option>
+            </select>
+            <select class="select" id="filterUserCompany">
+              <option value="">All companies</option>
+            </select>
+          </div>
+        </div>
+        <div class="bento-split">
+          <div class="card">
+            <h3 class="section-heading">Create Account</h3>
+            <form id="userForm" class="form-stack">
+              <div class="field">
+                <label class="label" for="newUserRole">Role</label>
+                <select class="select" id="newUserRole">
+                  <option value="RECRUITER">RECRUITER</option>
+                  <option value="ADMIN">ADMIN</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="label" for="newUserId">User ID</label>
+                <input class="input" type="text" id="newUserId" placeholder="e.g., hr_acquarius" minlength="3" required />
+              </div>
+              <div class="field">
+                <label class="label" for="newUserPassword">Temporary Password</label>
+                <input class="input" type="password" id="newUserPassword" minlength="6" maxlength="72" placeholder="6–72 characters" required />
+              </div>
+              <div class="field" id="userCompanyGroup">
+                <label class="label" for="newUserCompany">Assign Company</label>
+                <select class="select" id="newUserCompany"></select>
+              </div>
+              <div class="field hidden" id="adminPermsGroup">
+                <span class="label">Admin Permissions</span>
+                <label class="checkbox-row"><input type="checkbox" id="permManageCompanies" checked /><span>Manage companies</span></label>
+                <label class="checkbox-row"><input type="checkbox" id="permManageAdmins" /><span>Manage other admins</span></label>
+                <span class="hint hidden" id="noAdminPermHint">You lack permission to create ADMIN users.</span>
+              </div>
+              <label class="checkbox-row"><input type="checkbox" id="mustChangePw" checked /><span>Require password change on first login</span></label>
+              <button type="submit" class="btn btn-primary btn-full" id="createUserBtn">Create Account →</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3 class="section-heading">All Accounts</h3>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>User ID</th>
+                    <th>Role</th>
+                    <th>Company</th>
+                    <th>Flags</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="usersTableBody">
+                  <tr><td colspan="5" class="empty-state">Loading...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: No-Code Fields -->
+      <section id="tab-fields" class="tab-panel">
+        <div class="section-header-bar">
+          <div>
+            <h1 class="section-title-lg">No-Code Custom Fields</h1>
+            <p class="section-sub">Extend Candidate, Role, and Daily KPI forms without editing the database.</p>
+          </div>
+          <div class="filter-bar">
+            <select class="select" id="filterFieldCompany"><option value="">All companies</option></select>
+            <select class="select" id="filterFieldScope">
+              <option value="">All scopes</option>
+              <option value="CANDIDATE">CANDIDATE</option>
+              <option value="JOB_ROLE">JOB_ROLE</option>
+              <option value="DAILY_LOG">DAILY_LOG</option>
+            </select>
+          </div>
+        </div>
+        <div class="bento-split">
+          <div class="card">
+            <h3 class="section-heading">Add Field</h3>
+            <form id="fieldForm" class="form-stack">
+              <div class="field">
+                <label class="label" for="fieldCompany">Company</label>
+                <select class="select" id="fieldCompany" required></select>
+              </div>
+              <div class="field">
+                <label class="label" for="fieldScope">Module</label>
+                <select class="select" id="fieldScope">
+                  <option value="DAILY_LOG">DAILY_LOG (Daily KPI form)</option>
+                  <option value="CANDIDATE">CANDIDATE (Evaluated profile)</option>
+                  <option value="JOB_ROLE">JOB_ROLE (Role setup)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="label" for="fieldLabel">Field Label</label>
+                <input class="input" type="text" id="fieldLabel" placeholder="e.g., LinkedIn Spend" required />
+                <span class="hint">Key: <span class="code-pill" id="fieldKeyPreview">—</span></span>
+              </div>
+              <div class="field">
+                <label class="label" for="fieldType">Field Type</label>
+                <select class="select" id="fieldType">
+                  <option value="text">Text</option>
+                  <option value="number">Number</option>
+                  <option value="date">Date</option>
+                  <option value="select">Dropdown (select)</option>
+                  <option value="boolean">Yes / No (boolean)</option>
+                </select>
+              </div>
+              <div class="field hidden" id="fieldOptionsGroup">
+                <label class="label" for="fieldOptions">Options (comma-separated)</label>
+                <input class="input" type="text" id="fieldOptions" placeholder="Immediate, 15 Days, 30 Days" />
+              </div>
+              <button type="submit" class="btn btn-primary btn-full">Add Field →</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3 class="section-heading">Configured Fields</h3>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Label / Key</th>
+                    <th>Company</th>
+                    <th>Scope</th>
+                    <th>Type</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="fieldsTableBody">
+                  <tr><td colspan="5" class="empty-state">Loading...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: Audit Logs -->
+      <section id="tab-audit" class="tab-panel">
+        <div class="section-header-bar">
+          <div>
+            <h1 class="section-title-lg">Audit Logs</h1>
+            <p class="section-sub">Security and administration events across all workspaces.</p>
+          </div>
+          <div class="filter-bar">
+            <select class="select" id="filterAuditCompany"><option value="">All companies</option></select>
+            <select class="select" id="filterAuditLimit">
+              <option value="50">Last 50</option>
+              <option value="100" selected>Last 100</option>
+              <option value="250">Last 250</option>
+            </select>
+            <button class="btn btn-secondary btn-sm" id="reloadAuditBtn">Reload</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Actor</th>
+                  <th>Company</th>
+                  <th>Action</th>
+                  <th>Details</th>
+                </tr>
+              </thead>
+              <tbody id="auditTableBody">
+                <tr><td colspan="5" class="empty-state">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal: Reset User Password -->
+  <div class="modal-backdrop" id="resetPwModal">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3>Reset Password</h3>
+        <button class="modal-close" data-close="resetPwModal">&times;</button>
+      </div>
+      <p class="section-sub" style="margin-bottom:14px;">Set a temporary password for <strong id="resetTargetName"></strong>.</p>
+      <form id="resetPwForm" class="form-stack">
+        <input type="hidden" id="resetTargetId" />
+        <div class="field">
+          <label class="label" for="resetNewPassword">New Temporary Password</label>
+          <input class="input" type="password" id="resetNewPassword" minlength="6" maxlength="72" required />
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px;">
+          <button type="button" class="btn btn-secondary" data-close="resetPwModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Reset →</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Change Own Password -->
+  <div class="modal-backdrop" id="myPwModal">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3>Change My Password</h3>
+        <button class="modal-close" data-close="myPwModal">&times;</button>
+      </div>
+      <form id="myPwForm" class="form-stack">
+        <div class="field">
+          <label class="label" for="myCurrentPw">Current Password</label>
+          <input class="input" type="password" id="myCurrentPw" required />
+        </div>
+        <div class="field">
+          <label class="label" for="myNewPw">New Password (6–72 chars)</label>
+          <input class="input" type="password" id="myNewPw" minlength="6" maxlength="72" required />
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px;">
+          <button type="button" class="btn btn-secondary" data-close="myPwModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Update →</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    const CAN_MANAGE_ADMINS = document.body.dataset.canManageAdmins === "true";
+    const CAN_MANAGE_COMPANIES = document.body.dataset.canManageCompanies === "true";
+    let companiesCache = [];
+    let companyNameMap = {};
+
+    // Drill-down state (Company -> Job Roles -> Candidates)
+    let activeDrillCompanyId = null;
+    let activeDrillCompanyName = "";
+    let activeCompanyRolesCache = [];
+    let activeDrillRoleId = null;
+    let apCandidatesCache = [];
+    let apCounts = { total: 0, selected: 0, rejected: 0, shortlisted: 0, pending: 0 };
+    let apStatusFilter = "";
+    const apExpandedCandIds = new Set();
+    const apCandDetailsCache = new Map();
+
+    function escapeHtml(v) {
+      return String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+    function initials(name) {
+      const p = String(name || "?").trim().split(/\s+/);
+      return ((p[0]?.[0] || "") + (p[1]?.[0] || p[0]?.[1] || "")).toUpperCase() || "?";
+    }
+    function toSlug(v) { return v.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); }
+    function toFieldKey(v) { return v.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, ""); }
+    function formatDate(iso) {
+      if (!iso) return "—";
+      const d = new Date(iso);
+      return Number.isNaN(d.getTime()) ? String(iso) : d.toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+    }
+    function statusBadgeClass(st) {
+      const map = {
+        SELECTED: "badge-sage",
+        SHORTLISTED: "badge-teal",
+        REJECTED: "badge-rose",
+        PENDING: "badge-amber",
+      };
+      return map[String(st || "").toUpperCase()] || "badge-ink";
+    }
+
+    function toast(title, sub = "", isError = false) {
+      const box = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      el.className = `toast ${isError ? "toast-error" : ""}`;
+      el.innerHTML = `<span class="toast-icon">${isError ? "!" : "✓"}</span><div><div class="toast-title">${escapeHtml(title)}</div>${sub ? `<div class="toast-sub">${escapeHtml(sub)}</div>` : ""}</div>`;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 3400);
+    }
+
+    async function api(url, options = {}) {
+      const res = await fetch(url, { headers: { "Content-Type": "application/json", ...(options.headers || {}) }, ...options });
+      if (res.status === 401) { window.location.href = "/login"; throw new Error("Session expired"); }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || `Request failed (${res.status})`);
+      return data;
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+    document.querySelectorAll("[data-close]").forEach((el) => el.addEventListener("click", () => closeModal(el.dataset.close)));
+    document.querySelectorAll(".modal-backdrop").forEach((bd) => bd.addEventListener("click", (e) => { if (e.target === bd) bd.classList.remove("open"); }));
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.querySelectorAll(".modal-backdrop.open").forEach((m) => m.classList.remove("open")); });
+
+    function showCompaniesMainView() {
+      activeDrillCompanyId = null;
+      activeDrillCompanyName = "";
+      activeCompanyRolesCache = [];
+      activeDrillRoleId = null;
+      apExpandedCandIds.clear();
+      document.getElementById("companiesMainView").classList.remove("hidden");
+      document.getElementById("companyRolesView").classList.add("hidden");
+      document.getElementById("adminRolePipelineView").classList.add("hidden");
+    }
+
+    function showCompanyRolesView() {
+      activeDrillRoleId = null;
+      apExpandedCandIds.clear();
+      document.getElementById("companiesMainView").classList.add("hidden");
+      document.getElementById("companyRolesView").classList.remove("hidden");
+      document.getElementById("adminRolePipelineView").classList.add("hidden");
+    }
+
+    function showAdminRolePipelineView() {
+      document.getElementById("companiesMainView").classList.add("hidden");
+      document.getElementById("companyRolesView").classList.add("hidden");
+      document.getElementById("adminRolePipelineView").classList.remove("hidden");
+    }
+
+    function switchTab(tab, keepDrilldown = false) {
+      document.querySelectorAll(".shell-nav-btn[data-tab], .rail-btn[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `tab-${tab}`));
+      if (tab === "overview") { loadStats(); loadRecentAudit(); renderOverviewCompanies(); }
+      if (tab === "companies") {
+        if (!keepDrilldown) {
+          showCompaniesMainView();
+          loadCompanies();
+        }
+      }
+      if (tab === "users") loadUsers();
+      if (tab === "fields") loadCustomFields();
+      if (tab === "audit") loadAuditLogs();
+    }
+
+    document.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+    document.querySelectorAll("[data-jump]").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.jump)));
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await fetch("/api/auth/logout", { method: "POST" });
+      window.location.href = "/login";
+    });
+
+    function syncCompanyDropdowns() {
+      const assign = companiesCache.length
+        ? companiesCache.map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join("")
+        : `<option value="">No companies yet</option>`;
+      const filter = `<option value="">All companies</option>` +
+        companiesCache.map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join("");
+
+      ["newUserCompany", "fieldCompany"].forEach((id) => {
+        const el = document.getElementById(id); const prev = el.value; el.innerHTML = assign;
+        if (prev && companiesCache.some((c) => c.id === prev)) el.value = prev;
+      });
+      ["filterUserCompany", "filterFieldCompany", "filterAuditCompany"].forEach((id) => {
+        const el = document.getElementById(id); const prev = el.value; el.innerHTML = filter;
+        if (prev && companiesCache.some((c) => c.id === prev)) el.value = prev;
+      });
+    }
+
+    function renderOverviewCompanies() {
+      const box = document.getElementById("overviewCompaniesList");
+      if (!companiesCache.length) {
+        box.innerHTML = `<div class="empty-state">No companies registered yet.</div>`;
+        return;
+      }
+      box.innerHTML = companiesCache.slice(0, 5).map((c, idx) => `
+        <div class="rank-item clickable" data-open-company-roles="${escapeHtml(c.id)}" data-open-company-name="${escapeHtml(c.name)}" title="Click to view job roles">
+          <div class="rank-left">
+            <span class="avatar-circle ${idx % 2 === 1 ? "teal" : ""}">${escapeHtml(initials(c.name))}</span>
+            <div style="min-width:0;">
+              <div class="rank-name">${escapeHtml(c.name)}</div>
+              <div class="rank-meta"><span class="status-dot ${c.is_active ? "dot-green" : "dot-gray"}"></span>${escapeHtml(c.slug)} • View roles →</div>
+            </div>
+          </div>
+          <span class="badge ${c.is_active ? "badge-sage" : "badge-rose"}">${c.is_active ? "Active" : "Paused"}</span>
+        </div>`).join("");
+    }
+
+    async function loadStats() {
+      try {
+        const s = await api("/api/admin/stats");
+        document.getElementById("statActiveCompanies").textContent = s.active_companies;
+        document.getElementById("statAccountsPair").textContent = `${s.total_recruiters} / ${s.total_admins}`;
+        document.getElementById("statRolesEvalPair").textContent = `${s.open_roles} / ${s.evaluated_candidates}`;
+        document.getElementById("statCustomFieldsSub").textContent = `${s.custom_fields_count} custom fields configured`;
+        document.getElementById("statStagingTotal").textContent = s.staging_candidates;
+
+        const pct = s.total_companies ? Math.round((s.active_companies / s.total_companies) * 100) : 0;
+        document.getElementById("adminRateValue").textContent = pct;
+        const circ = 2 * Math.PI * 38;
+        document.getElementById("adminGaugeArc").setAttribute("stroke-dashoffset", String(circ - (pct / 100) * circ));
+
+        const maxSnap = Math.max(s.total_companies, s.open_roles, s.evaluated_candidates, 1);
+        document.getElementById("snapCompanies").textContent = s.total_companies;
+        document.getElementById("barCompanies").style.width = `${s.total_companies ? Math.max(8, Math.round((s.total_companies / maxSnap) * 100)) : 0}%`;
+        document.getElementById("snapRoles").textContent = s.open_roles;
+        document.getElementById("barRoles").style.width = `${s.open_roles ? Math.max(8, Math.round((s.open_roles / maxSnap) * 100)) : 0}%`;
+        document.getElementById("snapEval").textContent = s.evaluated_candidates;
+        document.getElementById("barEval").style.width = `${s.evaluated_candidates ? Math.max(8, Math.round((s.evaluated_candidates / maxSnap) * 100)) : 0}%`;
+      } catch (err) {
+        toast("Stats failed", err.message, true);
+      }
+    }
+
+    async function loadRecentAudit() {
+      const box = document.getElementById("recentAuditList");
+      try {
+        const logs = await api("/api/admin/audit-logs?limit=3");
+        if (!logs.length) { box.innerHTML = `<div class="empty-state">No recent events.</div>`; return; }
+        box.innerHTML = logs.map((l) => `
+          <div class="rank-item">
+            <div style="min-width:0;">
+              <div class="rank-name" style="font-size:0.8rem;">${escapeHtml(l.action)}</div>
+              <div class="rank-meta">${escapeHtml(l.actor_user_id)} • ${escapeHtml(l.company_name)}</div>
+            </div>
+            <span class="hint" style="white-space:nowrap;">${escapeHtml(formatDate(l.created_at))}</span>
+          </div>`).join("");
+      } catch (err) {
+        box.innerHTML = `<div class="empty-state">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    async function loadCompanies() {
+      const tbody = document.getElementById("companiesTableBody");
+      try {
+        companiesCache = await api("/api/admin/companies");
+        companyNameMap = Object.fromEntries(companiesCache.map((c) => [c.id, c.name]));
+        syncCompanyDropdowns();
+        renderOverviewCompanies();
+
+        if (!companiesCache.length) {
+          tbody.innerHTML = `<tr><td colspan="5" class="empty-state">No companies yet. Add one on the left.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = companiesCache.map((c) => `
+          <tr>
+            <td>
+              <button type="button" class="company-name-link" data-open-company-roles="${escapeHtml(c.id)}" data-open-company-name="${escapeHtml(c.name)}">${escapeHtml(c.name)}</button>
+            </td>
+            <td><span class="code-pill">${escapeHtml(c.slug)}</span></td>
+            <td>
+              <label class="switch">
+                <input type="checkbox" ${c.is_active ? "checked" : ""} ${CAN_MANAGE_COMPANIES ? "" : "disabled"} data-toggle-company="${escapeHtml(c.id)}" />
+                <span class="switch-track"></span>
+                <span>${c.is_active ? "Active" : "Paused"}</span>
+              </label>
+            </td>
+            <td class="hint">${escapeHtml(formatDate(c.created_at))}</td>
+            <td>
+              <button type="button" class="btn btn-teal btn-sm" data-open-company-roles="${escapeHtml(c.id)}" data-open-company-name="${escapeHtml(c.name)}">View Roles →</button>
+            </td>
+          </tr>`).join("");
+      } catch (err) {
+        toast("Companies failed", err.message, true);
+      }
+    }
+
+    // ---------- Drill-down: Company -> Job Roles ----------
+    function renderCompanyRolesGrid() {
+      const q = document.getElementById("crRoleSearch").value.trim().toLowerCase();
+      const filtered = activeCompanyRolesCache.filter((r) =>
+        r.title.toLowerCase().includes(q) || r.slug.toLowerCase().includes(q)
+      );
+      const container = document.getElementById("crRolesContainer");
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="card empty-state" style="grid-column:1/-1;">${activeCompanyRolesCache.length ? "No job roles match your search." : "No job roles created for this company yet."}</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map((r) => {
+        const c = r.counts || { total: 0, selected: 0, rejected: 0, shortlisted: 0, pending: 0 };
+        return `
+          <article class="role-card">
+            <div class="role-card-top">
+              <div>
+                <h3 class="role-title">
+                  <button type="button" class="role-title-link" data-open-admin-role="${escapeHtml(r.id)}">${escapeHtml(r.title)}</button>
+                </h3>
+                <span class="code-pill">${escapeHtml(r.slug)}</span>
+              </div>
+              <span class="badge ${r.is_open ? "badge-sage" : "badge-ink"}">${r.is_open ? "Open" : "Closed"}</span>
+            </div>
+
+            <div class="role-meta-row" style="margin-top:12px;">
+              <span class="badge badge-ink">Total: ${c.total}</span>
+              <span class="badge badge-amber">Pending: ${c.pending}</span>
+              <span class="badge badge-sage">Selected: ${c.selected}</span>
+              <span class="badge badge-rose">Rejected: ${c.rejected}</span>
+              ${c.shortlisted ? `<span class="badge badge-teal">Shortlisted: ${c.shortlisted}</span>` : ""}
+            </div>
+
+            <div class="role-actions" style="margin-top:14px;">
+              <button type="button" class="btn btn-primary btn-sm" data-open-admin-role="${escapeHtml(r.id)}">View Candidates (${c.total}) →</button>
+              <a class="btn btn-secondary btn-sm" href="/recruiter?company_id=${encodeURIComponent(activeDrillCompanyId)}&tab=roles&role_id=${encodeURIComponent(r.id)}">Manage in Recruiter ↗</a>
+              <button type="button" class="btn btn-danger btn-sm" data-ap-delete-role="${escapeHtml(r.id)}" data-ap-delete-role-title="${escapeHtml(r.title)}">Delete</button>
+            </div>
+          </article>`;
+      }).join("");
+    }
+
+    async function loadCompanyRoles(companyId) {
+      const container = document.getElementById("crRolesContainer");
+      container.innerHTML = `<div class="card empty-state" style="grid-column:1/-1;">Loading job roles...</div>`;
+      try {
+        const res = await api(`/api/pipeline/roles?company_id=${encodeURIComponent(companyId)}`);
+        if (activeDrillCompanyId !== companyId) return;
+
+        activeDrillCompanyName = res.company_name || activeDrillCompanyName;
+        activeCompanyRolesCache = res.roles || [];
+
+        const totalRoles = activeCompanyRolesCache.length;
+        const openRoles = activeCompanyRolesCache.filter((r) => r.is_open).length;
+        const totals = activeCompanyRolesCache.reduce((acc, r) => {
+          const c = r.counts || {};
+          acc.total += Number(c.total || 0);
+          acc.selected += Number(c.selected || 0);
+          acc.rejected += Number(c.rejected || 0);
+          acc.pending += Number(c.pending || 0);
+          return acc;
+        }, { total: 0, selected: 0, rejected: 0, pending: 0 });
+
+        document.getElementById("crCompanyTitle").textContent = activeDrillCompanyName;
+        document.getElementById("crRoleCountBadge").textContent = `${totalRoles} Job Role${totalRoles === 1 ? "" : "s"}`;
+        document.getElementById("crOpenRecruiterLink").href = `/recruiter?company_id=${encodeURIComponent(companyId)}&tab=roles`;
+        document.getElementById("crSummaryPills").innerHTML = `
+          <span class="badge badge-teal">Open Roles: ${openRoles} / ${totalRoles}</span>
+          <span class="badge badge-ink">Evaluated Candidates: ${totals.total}</span>
+          <span class="badge badge-amber">Pending: ${totals.pending}</span>
+          <span class="badge badge-sage">Selected: ${totals.selected}</span>
+          <span class="badge badge-rose">Rejected: ${totals.rejected}</span>`;
+
+        renderCompanyRolesGrid();
+      } catch (err) {
+        container.innerHTML = `<div class="card empty-state" style="grid-column:1/-1;">${escapeHtml(err.message)}</div>`;
+        toast("Could not load job roles", err.message, true);
+      }
+    }
+
+    async function openCompanyRoles(companyId, companyName = "") {
+      activeDrillCompanyId = companyId;
+      activeDrillCompanyName = companyName || companyNameMap[companyId] || "Company";
+      document.getElementById("crCompanyTitle").textContent = activeDrillCompanyName;
+      document.getElementById("crRoleCountBadge").textContent = "Loading...";
+      document.getElementById("crRoleSearch").value = "";
+      switchTab("companies", true);
+      showCompanyRolesView();
+      await loadCompanyRoles(companyId);
+    }
+
+    // ---------- Drill-down: Job Role -> Candidates (Accordion Feedback) ----------
+    function buildFeedbackBulletsHtml(evalObj, fallbackText) {
+      const bullets = Array.isArray(evalObj?.feedback_bullets) && evalObj.feedback_bullets.length
+        ? evalObj.feedback_bullets.slice(0, 4)
+        : String(fallbackText || "")
+            .split(/\r?\n/)
+            .map((line) => line.replace(/^[•\-*]\s*/, "").trim())
+            .filter(Boolean)
+            .slice(0, 4);
+
+      if (bullets.length) {
+        return `<ul class="bullet-list">${bullets.map((b) => `<li style="margin-bottom:4px;">${escapeHtml(b)}</li>`).join("")}</ul>`;
+      }
+      return `<div style="font-size:0.85rem; color:var(--ink-muted);">No feedback recorded yet.</div>`;
+    }
+
+    function buildExtractedCustomHtml(evalObj) {
+      const items = Array.isArray(evalObj?.extracted_custom_answers)
+        ? evalObj.extracted_custom_answers.filter((x) => x && (x.short_value || x.question))
+        : [];
+      if (!items.length) return "";
+      const rows = items.map((x) => `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; padding:7px 10px; border-radius:10px; background:var(--surface); border:1px solid var(--border);">
+          <span class="hint" style="font-size:0.8rem; color:var(--ink-muted);">${escapeHtml(x.question)}</span>
+          <strong style="font-size:0.84rem; color:var(--teal); white-space:nowrap;">${escapeHtml(x.short_value || "—")}</strong>
+        </div>`).join("");
+      return `
+        <div class="card-ivory">
+          <strong style="display:block; font-size:0.86rem; margin-bottom:8px;">Extra Question Highlights</strong>
+          <div style="display:grid; gap:6px;">${rows}</div>
+        </div>`;
+    }
+
+    function buildApAccordionContent(detail) {
+      if (!detail) {
+        return `<div class="accordion-panel"><div class="empty-state">Loading feedback...</div></div>`;
+      }
+      const evalObj = detail.answers_json?.evaluation || null;
+
+      const recRaw = evalObj?.recommendation || "";
+      const recLabel = recRaw ? recRaw.replace(/_/g, " ") : "";
+      const recClass = recRaw === "STRONG_FIT" ? "badge-sage"
+        : recRaw === "GOOD_FIT" ? "badge-teal"
+        : recRaw === "NOT_A_FIT" ? "badge-rose"
+        : "badge-amber";
+
+      const st = String(detail.decision_status || "PENDING").toUpperCase();
+
+      return `
+        <div class="accordion-panel">
+          <div class="accordion-action-bar">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong style="font-size:0.86rem;">Current Status:</strong>
+              <span class="badge ${statusBadgeClass(st)}">${escapeHtml(st)}</span>
+              ${recLabel ? `<span class="badge ${recClass}">${escapeHtml(recLabel)}</span>` : ""}
+              <span class="hint">• Completed ${escapeHtml(detail.completed_at_ist || "—")}</span>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm btn-select-ok ${st === "SELECTED" ? "is-active" : ""}" data-ap-decision="SELECTED" data-ap-cand="${escapeHtml(detail.id)}">
+                ${st === "SELECTED" ? "✓ Selected" : "Select"}
+              </button>
+              <button type="button" class="btn btn-sm btn-reject-no ${st === "REJECTED" ? "is-active" : ""}" data-ap-decision="REJECTED" data-ap-cand="${escapeHtml(detail.id)}">
+                ${st === "REJECTED" ? "✕ Rejected" : "Reject"}
+              </button>
+              <button type="button" class="decision-btn ${st === "SHORTLISTED" ? "active-SHORTLISTED" : ""}" data-ap-decision="SHORTLISTED" data-ap-cand="${escapeHtml(detail.id)}">
+                Shortlist
+              </button>
+              <button type="button" class="decision-btn ${st === "PENDING" ? "active-PENDING" : ""}" data-ap-decision="PENDING" data-ap-cand="${escapeHtml(detail.id)}">
+                Pending
+              </button>
+              <button type="button" class="btn btn-danger btn-sm" data-ap-delete="${escapeHtml(detail.id)}" data-ap-delete-name="${escapeHtml(detail.full_name)}">
+                Delete
+              </button>
+            </div>
+          </div>
+
+          <div class="card-ivory">
+            <strong style="display:block; font-size:0.88rem; margin-bottom:6px;">Feedback (4 Key Points)</strong>
+            ${buildFeedbackBulletsHtml(evalObj, evalObj?.summary || detail.ai_feedback)}
+          </div>
+
+          ${buildExtractedCustomHtml(evalObj)}
+        </div>`;
+    }
+
+    function renderApPills() {
+      document.getElementById("apCountPills").innerHTML = `
+        <span class="badge badge-ink">Total: ${apCounts.total}</span>
+        <span class="badge badge-amber">Pending: ${apCounts.pending}</span>
+        <span class="badge badge-sage">Selected: ${apCounts.selected}</span>
+        <span class="badge badge-rose">Rejected: ${apCounts.rejected}</span>
+        <span class="badge badge-teal">Shortlisted: ${apCounts.shortlisted}</span>`;
+    }
+
+    function renderApTable() {
+      const q = document.getElementById("apSearch").value.trim().toLowerCase();
+      const filtered = apCandidatesCache.filter((c) => {
+        if (!q) return true;
+        return [c.full_name, c.phone, c.email, c.decision_status].some((v) =>
+          String(v || "").toLowerCase().includes(q)
+        );
+      });
+
+      const tbody = document.getElementById("apTableBody");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-state">${apCandidatesCache.length ? "No candidates match your search." : "No evaluated candidates for this role yet."}</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((c) => {
+        const isOpen = apExpandedCandIds.has(c.id);
+        const detail = isOpen ? apCandDetailsCache.get(c.id) : null;
+        if (detail) detail.decision_status = c.decision_status;
+        const curStatus = String(c.decision_status || "PENDING").toUpperCase();
+
+        const resumeCells = c.has_resume
+          ? `<div class="resume-btn-group">
+               <a class="btn btn-secondary btn-sm" href="${escapeHtml(c.resume_view_url)}" target="_blank" rel="noopener">View</a>
+               <a class="btn btn-teal btn-sm" href="${escapeHtml(c.resume_download_url)}" target="_blank" rel="noopener">Download ↓</a>
+             </div>`
+          : `<span class="hint">No file</span>`;
+
+        const mainRow = `
+          <tr class="pipeline-main-row ${isOpen ? "is-expanded" : ""}">
+            <td>
+              <button type="button" class="cand-name-btn ${isOpen ? "expanded" : ""}" data-toggle-ap-cand="${escapeHtml(c.id)}">
+                <span class="cand-chev" aria-hidden="true">▸</span>
+                <span>${escapeHtml(c.full_name)}</span>
+              </button>
+            </td>
+            <td style="white-space:nowrap;">${escapeHtml(c.phone || "—")}</td>
+            <td>${escapeHtml(c.email || "—")}</td>
+            <td><span class="score-pill">${c.ai_score != null ? c.ai_score.toFixed(1) : "—"}</span></td>
+            <td>
+              <select class="status-select status-${escapeHtml(curStatus)}" data-ap-status-select="${escapeHtml(c.id)}">
+                ${["PENDING", "SHORTLISTED", "SELECTED", "REJECTED"].map((st) =>
+                  `<option value="${st}" ${curStatus === st ? "selected" : ""}>${st}</option>`
+                ).join("")}
+              </select>
+            </td>
+            <td style="white-space:nowrap;">${resumeCells}</td>
+          </tr>`;
+
+        const detailRow = isOpen
+          ? `<tr class="accordion-row"><td colspan="6">${buildApAccordionContent(detail)}</td></tr>`
+          : "";
+
+        return mainRow + detailRow;
+      }).join("");
+    }
+
+    async function loadAdminRoleCandidates(roleId) {
+      const tbody = document.getElementById("apTableBody");
+      const params = new URLSearchParams();
+      if (apStatusFilter) params.set("decision_status", apStatusFilter);
+      const qs = params.toString() ? `?${params.toString()}` : "";
+
+      try {
+        const res = await api(`/api/pipeline/roles/${encodeURIComponent(roleId)}/candidates${qs}`);
+        if (activeDrillRoleId !== roleId) return;
+
+        apCounts = res.counts || { total: 0, selected: 0, rejected: 0, shortlisted: 0, pending: 0 };
+        apCandidatesCache = res.candidates || [];
+
+        document.getElementById("apRoleTitle").textContent = res.role.title;
+        const stBadge = document.getElementById("apRoleState");
+        stBadge.textContent = res.role.is_open ? "Open" : "Closed";
+        stBadge.className = `badge ${res.role.is_open ? "badge-sage" : "badge-ink"}`;
+        document.getElementById("apCompanySub").textContent =
+          `${res.company_name} • Change status directly from the dropdown, or click any candidate's name to expand their 4-point feedback and highlights.`;
+
+        renderApPills();
+        renderApTable();
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-state">${escapeHtml(err.message)}</td></tr>`;
+        toast("Could not load candidates", err.message, true);
+      }
+    }
+
+    async function openAdminRolePipeline(roleId) {
+      activeDrillRoleId = roleId;
+      apStatusFilter = "";
+      apExpandedCandIds.clear();
+      document.getElementById("apSearch").value = "";
+      document.querySelectorAll("#apStatusTabs .utab").forEach((b) => {
+        b.classList.toggle("active", b.dataset.apstatus === "");
+      });
+      document.getElementById("apTableBody").innerHTML = `<tr><td colspan="6" class="empty-state">Loading candidates...</td></tr>`;
+      showAdminRolePipelineView();
+      await loadAdminRoleCandidates(roleId);
+    }
+
+    function triggerApExport(fmt) {
+      if (!activeDrillRoleId) return;
+      const params = new URLSearchParams({ fmt });
+      if (apStatusFilter) params.set("decision_status", apStatusFilter);
+      window.open(`/api/pipeline/roles/${encodeURIComponent(activeDrillRoleId)}/export?${params.toString()}`, "_blank");
+    }
+
+    // Drill-down event listeners
+    document.getElementById("overviewCompaniesList").addEventListener("click", (e) => {
+      const el = e.target.closest("[data-open-company-roles]");
+      if (el) openCompanyRoles(el.dataset.openCompanyRoles, el.dataset.openCompanyName);
+    });
+    document.getElementById("companiesTableBody").addEventListener("click", (e) => {
+      const el = e.target.closest("[data-open-company-roles]");
+      if (el) openCompanyRoles(el.dataset.openCompanyRoles, el.dataset.openCompanyName);
+    });
+    document.getElementById("backToCompaniesBtn").addEventListener("click", () => {
+      showCompaniesMainView();
+      loadCompanies();
+    });
+    document.getElementById("crRoleSearch").addEventListener("input", renderCompanyRolesGrid);
+    document.getElementById("crRolesContainer").addEventListener("click", async (e) => {
+      const delBtn = e.target.closest("[data-ap-delete-role]");
+      if (delBtn) {
+        const roleId = delBtn.dataset.apDeleteRole;
+        const roleTitle = delBtn.dataset.apDeleteRoleTitle || "this role";
+        if (!confirm(`Delete "${roleTitle}"? This also deletes its staged and evaluated candidates.`)) return;
+        delBtn.disabled = true;
+        try {
+          await api(`/api/pipeline/roles/${encodeURIComponent(roleId)}`, { method: "DELETE" });
+          toast("Role deleted", `${roleTitle} has been removed.`);
+          if (activeDrillCompanyId) await loadCompanyRoles(activeDrillCompanyId);
+        } catch (err) {
+          toast("Delete failed", err.message, true);
+          delBtn.disabled = false;
+        }
+        return;
+      }
+      const btn = e.target.closest("[data-open-admin-role]");
+      if (btn) openAdminRolePipeline(btn.dataset.openAdminRole);
+    });
+    document.getElementById("backToCompanyRolesBtn").addEventListener("click", () => {
+      showCompanyRolesView();
+      if (activeDrillCompanyId) loadCompanyRoles(activeDrillCompanyId);
+    });
+    document.getElementById("apRefreshBtn").addEventListener("click", () => {
+      if (activeDrillRoleId) loadAdminRoleCandidates(activeDrillRoleId);
+    });
+    document.getElementById("apExportXlsxBtn").addEventListener("click", () => triggerApExport("xlsx"));
+    document.getElementById("apExportCsvBtn").addEventListener("click", () => triggerApExport("csv"));
+    document.getElementById("apSearch").addEventListener("input", renderApTable);
+    document.getElementById("apStatusTabs").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-apstatus]");
+      if (!btn || !activeDrillRoleId) return;
+      apStatusFilter = btn.dataset.apstatus;
+      document.querySelectorAll("#apStatusTabs .utab").forEach((t) => t.classList.toggle("active", t === btn));
+      loadAdminRoleCandidates(activeDrillRoleId);
+    });
+    document.getElementById("apTableBody").addEventListener("change", async (e) => {
+      const sel = e.target.closest("[data-ap-status-select]");
+      if (!sel) return;
+      const candId = sel.dataset.apStatusSelect;
+      sel.disabled = true;
+      try {
+        const res = await api(`/api/pipeline/candidates/${encodeURIComponent(candId)}/decision`, {
+          method: "PATCH",
+          body: JSON.stringify({ decision_status: sel.value }),
+        });
+        const cached = apCandDetailsCache.get(candId);
+        if (cached) cached.decision_status = res.decision_status;
+        const label = res.decision_status.charAt(0) + res.decision_status.slice(1).toLowerCase();
+        toast("Status updated", `Candidate marked as ${label}.`);
+        if (activeDrillRoleId) await loadAdminRoleCandidates(activeDrillRoleId);
+      } catch (err) {
+        toast("Status update failed", err.message, true);
+        if (activeDrillRoleId) await loadAdminRoleCandidates(activeDrillRoleId);
+      }
+    });
+    document.getElementById("apTableBody").addEventListener("click", async (e) => {
+      const nameBtn = e.target.closest("[data-toggle-ap-cand]");
+      if (nameBtn) {
+        const candId = nameBtn.dataset.toggleApCand;
+        if (apExpandedCandIds.has(candId)) {
+          apExpandedCandIds.delete(candId);
+          renderApTable();
+          return;
+        }
+        apExpandedCandIds.add(candId);
+        renderApTable();
+        if (!apCandDetailsCache.has(candId)) {
+          const reqRoleId = activeDrillRoleId;
+          try {
+            const detail = await api(`/api/pipeline/candidates/${encodeURIComponent(candId)}`);
+            if (activeDrillRoleId !== reqRoleId) return;
+            apCandDetailsCache.set(candId, detail);
+            renderApTable();
+          } catch (err) {
+            apExpandedCandIds.delete(candId);
+            renderApTable();
+            toast("Could not load details", err.message, true);
+          }
+        }
+        return;
+      }
+
+      const delBtn = e.target.closest("[data-ap-delete]");
+      if (delBtn) {
+        const candId = delBtn.dataset.apDelete;
+        const candName = delBtn.dataset.apDeleteName || "this candidate";
+        if (!confirm(`Delete "${candName}" permanently?`)) return;
+        delBtn.disabled = true;
+        try {
+          await api(`/api/pipeline/candidates/${encodeURIComponent(candId)}`, { method: "DELETE" });
+          apExpandedCandIds.delete(candId);
+          apCandDetailsCache.delete(candId);
+          toast("Candidate deleted", `${candName} has been removed.`);
+          if (activeDrillRoleId) await loadAdminRoleCandidates(activeDrillRoleId);
+        } catch (err) {
+          toast("Delete failed", err.message, true);
+          delBtn.disabled = false;
+        }
+        return;
+      }
+
+      const decBtn = e.target.closest("[data-ap-decision]");
+      if (decBtn) {
+        const candId = decBtn.dataset.apCand;
+        const newStatus = decBtn.dataset.apDecision;
+        decBtn.disabled = true;
+        try {
+          const res = await api(`/api/pipeline/candidates/${encodeURIComponent(candId)}/decision`, {
+            method: "PATCH",
+            body: JSON.stringify({ decision_status: newStatus }),
+          });
+          const cached = apCandDetailsCache.get(candId);
+          if (cached) cached.decision_status = res.decision_status;
+          const label = res.decision_status.charAt(0) + res.decision_status.slice(1).toLowerCase();
+          toast("Status updated", `Candidate marked as ${label}.`);
+          if (activeDrillRoleId) await loadAdminRoleCandidates(activeDrillRoleId);
+        } catch (err) {
+          toast("Status update failed", err.message, true);
+          decBtn.disabled = false;
+        }
+      }
+    });
+
+    async function loadUsers() {
+      const params = new URLSearchParams();
+      const role = document.getElementById("filterUserRole").value;
+      const cid = document.getElementById("filterUserCompany").value;
+      if (role) params.set("role", role);
+      if (cid) params.set("company_id", cid);
+      const tbody = document.getElementById("usersTableBody");
+      try {
+        const users = await api(`/api/admin/users?${params.toString()}`);
+        if (!users.length) { tbody.innerHTML = `<tr><td colspan="5" class="empty-state">No users match this filter.</td></tr>`; return; }
+        tbody.innerHTML = users.map((u) => {
+          const flags = [];
+          const p = u.permissions || {};
+          if (u.role === "ADMIN" && p.manage_admins) flags.push(`<span class="badge badge-sage">super</span>`);
+          if (u.must_change_password) flags.push(`<span class="badge badge-amber">pw due</span>`);
+          return `
+            <tr>
+              <td><strong>${escapeHtml(u.user_id)}</strong></td>
+              <td><span class="badge ${u.role === "ADMIN" ? "badge-amber" : "badge-teal"}">${escapeHtml(u.role)}</span></td>
+              <td>${escapeHtml(u.company_name || "Global")}</td>
+              <td>${flags.join(" ") || "—"}</td>
+              <td><button class="btn btn-secondary btn-sm" data-reset-user-id="${escapeHtml(u.id)}" data-reset-user-name="${escapeHtml(u.user_id)}">Reset Password</button></td>
+            </tr>`;
+        }).join("");
+      } catch (err) {
+        toast("Users failed", err.message, true);
+      }
+    }
+
+    async function loadCustomFields() {
+      const params = new URLSearchParams();
+      const cid = document.getElementById("filterFieldCompany").value;
+      const scope = document.getElementById("filterFieldScope").value;
+      if (cid) params.set("company_id", cid);
+      if (scope) params.set("scope", scope);
+      const tbody = document.getElementById("fieldsTableBody");
+      try {
+        const fields = await api(`/api/admin/custom-fields?${params.toString()}`);
+        if (!fields.length) { tbody.innerHTML = `<tr><td colspan="5" class="empty-state">No custom fields yet.</td></tr>`; return; }
+        tbody.innerHTML = fields.map((f) => `
+          <tr>
+            <td><strong>${escapeHtml(f.field_label)}</strong><br/><span class="code-pill">${escapeHtml(f.field_key)}</span></td>
+            <td>${escapeHtml(companyNameMap[f.company_id] || f.company_id)}</td>
+            <td><span class="badge badge-teal">${escapeHtml(f.scope)}</span></td>
+            <td><span class="badge badge-ink">${escapeHtml(f.field_type)}</span></td>
+            <td><button class="btn btn-danger btn-sm" data-delete-field="${escapeHtml(f.id)}">Delete</button></td>
+          </tr>`).join("");
+      } catch (err) {
+        toast("Fields failed", err.message, true);
+      }
+    }
+
+    async function loadAuditLogs() {
+      const params = new URLSearchParams({ limit: document.getElementById("filterAuditLimit").value });
+      const cid = document.getElementById("filterAuditCompany").value;
+      if (cid) params.set("company_id", cid);
+      const tbody = document.getElementById("auditTableBody");
+      try {
+        const logs = await api(`/api/admin/audit-logs?${params.toString()}`);
+        if (!logs.length) { tbody.innerHTML = `<tr><td colspan="5" class="empty-state">No audit logs found.</td></tr>`; return; }
+        tbody.innerHTML = logs.map((l) => `
+          <tr>
+            <td class="hint" style="white-space:nowrap;">${escapeHtml(formatDate(l.created_at))}</td>
+            <td><strong>${escapeHtml(l.actor_user_id)}</strong></td>
+            <td>${escapeHtml(l.company_name)}</td>
+            <td><span class="badge badge-amber">${escapeHtml(l.action)}</span></td>
+            <td class="mono hint" style="max-width:280px; word-break:break-word;">${escapeHtml(JSON.stringify(l.details))}</td>
+          </tr>`).join("");
+      } catch (err) {
+        toast("Audit failed", err.message, true);
+      }
+    }
+
+    // Live previews & role toggle
+    const updateSlug = () => {
+      const raw = document.getElementById("companySlug").value.trim() || document.getElementById("companyName").value.trim();
+      document.getElementById("slugPreview").textContent = toSlug(raw) || "—";
+    };
+    document.getElementById("companyName").addEventListener("input", updateSlug);
+    document.getElementById("companySlug").addEventListener("input", updateSlug);
+    document.getElementById("fieldLabel").addEventListener("input", (e) => document.getElementById("fieldKeyPreview").textContent = toFieldKey(e.target.value) || "—");
+    document.getElementById("fieldType").addEventListener("change", (e) => document.getElementById("fieldOptionsGroup").classList.toggle("hidden", e.target.value !== "select"));
+
+    document.getElementById("newUserRole").addEventListener("change", (e) => {
+      const isAdmin = e.target.value === "ADMIN";
+      document.getElementById("userCompanyGroup").classList.toggle("hidden", isAdmin);
+      document.getElementById("adminPermsGroup").classList.toggle("hidden", !isAdmin);
+      document.getElementById("noAdminPermHint").classList.toggle("hidden", !(isAdmin && !CAN_MANAGE_ADMINS));
+      document.getElementById("createUserBtn").disabled = isAdmin && !CAN_MANAGE_ADMINS;
+    });
+    if (!CAN_MANAGE_COMPANIES) document.getElementById("createCompanyBtn").disabled = true;
+
+    // Forms & Actions
+    document.getElementById("companyForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const c = await api("/api/admin/companies", {
+          method: "POST",
+          body: JSON.stringify({
+            name: document.getElementById("companyName").value.trim(),
+            slug: document.getElementById("companySlug").value.trim() || null,
+            logo_url: document.getElementById("companyLogo").value.trim() || null,
+          }),
+        });
+        e.target.reset(); updateSlug();
+        toast("Company created", c.name);
+        await loadCompanies(); await loadStats();
+      } catch (err) { toast("Create failed", err.message, true); }
+    });
+
+    document.getElementById("companiesTableBody").addEventListener("change", async (e) => {
+      const toggle = e.target.closest("[data-toggle-company]");
+      if (!toggle) return;
+      try {
+        const u = await api(`/api/admin/companies/${toggle.dataset.toggleCompany}/toggle`, { method: "PATCH" });
+        toast("Access updated", `${u.name} is now ${u.is_active ? "Active" : "Paused"}.`);
+        await loadCompanies(); await loadStats();
+      } catch (err) {
+        toast("Toggle failed", err.message, true);
+        toggle.checked = !toggle.checked;
+      }
+    });
+
+    document.getElementById("userForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const role = document.getElementById("newUserRole").value;
+      const body = {
+        role,
+        user_id: document.getElementById("newUserId").value.trim(),
+        password: document.getElementById("newUserPassword").value,
+        company_id: role === "RECRUITER" ? (document.getElementById("newUserCompany").value || null) : null,
+        permissions: role === "ADMIN" ? {
+          manage_companies: document.getElementById("permManageCompanies").checked,
+          manage_admins: document.getElementById("permManageAdmins").checked,
+        } : null,
+        must_change_password: document.getElementById("mustChangePw").checked,
+      };
+      if (role === "RECRUITER" && !body.company_id) return toast("Create a company first", "", true);
+      try {
+        const created = await api("/api/admin/users", { method: "POST", body: JSON.stringify(body) });
+        e.target.reset();
+        document.getElementById("newUserRole").dispatchEvent(new Event("change"));
+        document.getElementById("mustChangePw").checked = true;
+        toast("Account created", created.user_id);
+        await loadUsers(); await loadStats();
+      } catch (err) { toast("Create failed", err.message, true); }
+    });
+
+    document.getElementById("usersTableBody").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-reset-user-id]");
+      if (!btn) return;
+      document.getElementById("resetTargetId").value = btn.dataset.resetUserId;
+      document.getElementById("resetTargetName").textContent = btn.dataset.resetUserName;
+      document.getElementById("resetNewPassword").value = "";
+      openModal("resetPwModal");
+    });
+    document.getElementById("resetPwForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const res = await api(`/api/admin/users/${document.getElementById("resetTargetId").value}/reset-password`, {
+          method: "POST",
+          body: JSON.stringify({ new_password: document.getElementById("resetNewPassword").value }),
+        });
+        closeModal("resetPwModal");
+        toast("Password reset", res.message || "Temporary password saved.");
+        await loadUsers();
+      } catch (err) { toast("Reset failed", err.message, true); }
+    });
+
+    document.getElementById("openMyPwModal").addEventListener("click", () => { document.getElementById("myPwForm").reset(); openModal("myPwModal"); });
+    document.getElementById("myPwForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await api("/api/auth/change-password", {
+          method: "POST",
+          body: JSON.stringify({
+            current_password: document.getElementById("myCurrentPw").value,
+            new_password: document.getElementById("myNewPw").value,
+          }),
+        });
+        closeModal("myPwModal");
+        toast("Password updated", "Your new credentials are active.");
+      } catch (err) { toast("Update failed", err.message, true); }
+    });
+
+    document.getElementById("fieldForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const cid = document.getElementById("fieldCompany").value;
+      if (!cid) return toast("Create a company first", "", true);
+      const type = document.getElementById("fieldType").value;
+      const options = type === "select" ? document.getElementById("fieldOptions").value.split(",").map((s) => s.trim()).filter(Boolean) : [];
+      try {
+        const created = await api("/api/admin/custom-fields", {
+          method: "POST",
+          body: JSON.stringify({
+            company_id: cid,
+            scope: document.getElementById("fieldScope").value,
+            field_label: document.getElementById("fieldLabel").value.trim(),
+            field_type: type,
+            options_json: options,
+          }),
+        });
+        e.target.reset();
+        document.getElementById("fieldKeyPreview").textContent = "—";
+        document.getElementById("fieldOptionsGroup").classList.add("hidden");
+        toast("Field added", created.field_label);
+        await loadCustomFields(); await loadStats();
+      } catch (err) { toast("Failed to add field", err.message, true); }
+    });
+
+    document.getElementById("fieldsTableBody").addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-delete-field]");
+      if (!btn || !confirm("Delete this custom field?")) return;
+      try {
+        await api(`/api/admin/custom-fields/${btn.dataset.deleteField}`, { method: "DELETE" });
+        toast("Field deleted");
+        await loadCustomFields(); await loadStats();
+      } catch (err) { toast("Delete failed", err.message, true); }
+    });
+
+    ["filterUserRole", "filterUserCompany"].forEach((id) => document.getElementById(id).addEventListener("change", loadUsers));
+    ["filterFieldCompany", "filterFieldScope"].forEach((id) => document.getElementById(id).addEventListener("change", loadCustomFields));
+    ["filterAuditCompany", "filterAuditLimit"].forEach((id) => document.getElementById(id).addEventListener("change", loadAuditLogs));
+    document.getElementById("reloadAuditBtn").addEventListener("click", loadAuditLogs);
+
+    (async function init() {
+      await loadCompanies();
+      await loadStats();
+      await loadRecentAudit();
+    })();
+  </script>
+</body>
+</html>

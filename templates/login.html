@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — Acquarius Hire Gate</title>
+  <link rel="icon" type="image/png" href="/static/img/acquarius-logo.png" />
+  <link rel="stylesheet" href="/static/css/bento.css" />
+  <style>
+    .brand-link {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
+    }
+    .login-brand-logo {
+      height: 30px;
+      width: auto;
+      display: block;
+      object-fit: contain;
+      filter: brightness(0) invert(1);
+    }
+    .login-brand-sub {
+      padding: 0 0 2px 10px;
+      border-left: 1px solid rgba(255, 255, 255, 0.45);
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      line-height: 1.1;
+      opacity: 0.95;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-shell">
+    <div class="login-frame">
+      <!-- Editorial Showcase Side -->
+      <div class="login-art-side">
+        <div>
+          <a href="/" class="brand-link">
+            <img src="/static/img/acquarius-wordmark.png" alt="Acquarius" class="login-brand-logo" />
+            <span class="login-brand-sub">Hire Gate</span>
+          </a>
+          <h2>A warmer way to run AI hiring.</h2>
+          <p>Manage companies, job roles, JD uploads, daily KPI logs, and 48-hour screening pipelines from one calm workspace.</p>
+        </div>
+
+        <svg viewBox="0 0 360 190" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:340px; align-self:center; margin-top:16px;">
+          <rect x="28" y="138" width="160" height="8" rx="4" fill="#262320" opacity="0.22"/>
+          <path d="M62 138L62 94M150 138L150 94" stroke="#262320" stroke-width="2.2" stroke-linecap="round"/>
+          <rect x="48" y="88" width="118" height="10" rx="5" fill="#FAF6F1" stroke="#262320" stroke-width="2"/>
+          <rect x="96" y="54" width="54" height="34" rx="5" fill="#FFFFFF" stroke="#262320" stroke-width="2"/>
+          <path d="M110 66H136M110 74H128" stroke="#C84B09" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="242" cy="54" r="17" fill="#FCE8D8" stroke="#262320" stroke-width="2"/>
+          <path d="M236 52C236 47 248 47 248 52" stroke="#262320" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M214 138C214 104 226 84 244 84C262 84 274 104 274 138" fill="#FAF6F1" stroke="#262320" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M222 98L192 90L178 72" stroke="#262320" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="174" cy="64" r="10" fill="#F2A462" stroke="#262320" stroke-width="1.8"/>
+          <path d="M294 138V116M294 116C285 104 288 89 300 84C307 95 304 109 294 116ZM294 116C304 108 316 106 322 94C312 88 299 98 294 116Z" stroke="#262320" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="282" y="138" width="24" height="22" rx="4" fill="#FCE8D8" stroke="#262320" stroke-width="2"/>
+        </svg>
+      </div>
+
+      <!-- Sign In Side -->
+      <div class="login-form-side">
+        <div id="loginSection">
+          <div class="badge badge-amber" style="margin-bottom:12px;">Portal Access</div>
+          <h1 class="login-title">Welcome back</h1>
+          <p class="login-subtitle">Use your Admin or Recruiter ID to open your dashboard.</p>
+
+          <div id="loginAlert" class="alert alert-error hidden"></div>
+
+          <form id="loginForm" class="form-stack">
+            <div class="field">
+              <label class="label" for="user_id">User ID</label>
+              <input class="input" type="text" id="user_id" name="user_id" placeholder="e.g., super_admin or hr_resonate" autocomplete="username" required />
+            </div>
+
+            <div class="field">
+              <label class="label" for="password">Password</label>
+              <div class="password-wrap">
+                <input class="input" type="password" id="password" name="password" placeholder="Enter your password" autocomplete="current-password" required />
+                <button type="button" class="pw-toggle" data-target="password">Show</button>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full" id="loginBtn" style="margin-top:4px;">Sign in →</button>
+          </form>
+        </div>
+
+        <div id="changePwSection" class="hidden">
+          <div class="badge badge-teal" style="margin-bottom:12px;">First Login</div>
+          <h1 class="login-title">Set a new password</h1>
+          <p class="login-subtitle">Update your temporary password before opening your workspace.</p>
+
+          <div id="changePwAlert" class="alert alert-error hidden"></div>
+
+          <form id="changePwForm" class="form-stack">
+            <div class="field">
+              <label class="label" for="new_password">New password (min 6 characters)</label>
+              <div class="password-wrap">
+                <input class="input" type="password" id="new_password" minlength="6" maxlength="72" required />
+                <button type="button" class="pw-toggle" data-target="new_password">Show</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="label" for="confirm_password">Confirm new password</label>
+              <input class="input" type="password" id="confirm_password" minlength="6" maxlength="72" required />
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full" id="changePwBtn">Save &amp; continue →</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const loginSection = document.getElementById("loginSection");
+    const changePwSection = document.getElementById("changePwSection");
+    const loginAlert = document.getElementById("loginAlert");
+    const changePwAlert = document.getElementById("changePwAlert");
+
+    let pendingCurrentPassword = "";
+    let pendingRole = "";
+
+    function showAlert(el, msg, type = "error") {
+      el.textContent = msg;
+      el.className = `alert alert-${type}`;
+    }
+
+    const errParam = new URLSearchParams(window.location.search).get("error");
+    if (errParam === "admin_only") {
+      showAlert(loginAlert, "Admin access is required to view that portal.");
+    } else if (errParam === "change_password") {
+      showAlert(loginAlert, "Please sign in again to update your temporary password.", "info");
+    }
+
+    document.querySelectorAll(".pw-toggle").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const input = document.getElementById(btn.dataset.target);
+        const showing = input.type === "text";
+        input.type = showing ? "password" : "text";
+        btn.textContent = showing ? "Show" : "Hide";
+      });
+    });
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      loginAlert.classList.add("hidden");
+      const btn = document.getElementById("loginBtn");
+      btn.disabled = true;
+      btn.textContent = "Signing in...";
+
+      const userId = document.getElementById("user_id").value.trim();
+      const password = document.getElementById("password").value;
+
+      try {
+        const res = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ user_id: userId, password }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showAlert(loginAlert, data.detail || "Invalid user ID or password");
+          return;
+        }
+        if (data.user.must_change_password) {
+          pendingCurrentPassword = password;
+          pendingRole = data.user.role;
+          loginSection.classList.add("hidden");
+          changePwSection.classList.remove("hidden");
+          document.getElementById("new_password").focus();
+          return;
+        }
+        window.location.href = data.user.role === "ADMIN" ? "/admin" : "/recruiter";
+      } catch {
+        showAlert(loginAlert, "Network error. Check that the server is running.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Sign in →";
+      }
+    });
+
+    document.getElementById("changePwForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      changePwAlert.classList.add("hidden");
+      const newPassword = document.getElementById("new_password").value;
+      const confirmPassword = document.getElementById("confirm_password").value;
+      if (newPassword !== confirmPassword) {
+        showAlert(changePwAlert, "Passwords do not match.");
+        return;
+      }
+      const btn = document.getElementById("changePwBtn");
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+      try {
+        const res = await fetch("/api/auth/change-password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            current_password: pendingCurrentPassword,
+            new_password: newPassword,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showAlert(changePwAlert, data.detail || "Could not update password.");
+          return;
+        }
+        window.location.href = pendingRole === "ADMIN" ? "/admin" : "/recruiter";
+      } catch {
+        showAlert(changePwAlert, "Network error while saving password.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Save & continue →";
+      }
+    });
+  </script>
+</body>
+</html>

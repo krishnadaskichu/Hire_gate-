@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apply — Acquarius Hire Gate</title>
+  <link rel="icon" type="image/png" href="/static/img/acquarius-logo.png" />
+  <link rel="stylesheet" href="/static/css/bento.css" />
+  <style>
+    .public-wrap {
+      min-height: 100vh;
+      padding: 28px 18px 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .public-brand {
+      width: 100%;
+      max-width: 980px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      color: #fff;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 0.96rem;
+      font-weight: 800;
+    }
+    .public-brand .brand-wordmark {
+      text-decoration: none;
+      color: inherit;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+    .public-canvas {
+      width: 100%;
+      max-width: 980px;
+      background: var(--ivory);
+      border-radius: var(--radius-shell);
+      padding: 30px 32px;
+      box-shadow: var(--shadow-shell);
+      animation: fadeUp 0.25s ease;
+    }
+    .apply-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(320px, 410px);
+      gap: 24px;
+      align-items: start;
+    }
+    .role-hero-band {
+      border-radius: var(--radius-xl);
+      padding: 24px 26px;
+      background: linear-gradient(125deg, #2d7c8b 0%, #5e9ca6 60%, #e7dcd0 100%);
+      color: #fff;
+      margin-bottom: 18px;
+    }
+    .company-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.2);
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .company-chip img {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #fff;
+    }
+    .jd-scroll {
+      max-height: 300px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+      line-height: 1.62;
+    }
+    .countdown-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 16px 0;
+    }
+    .cd-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+    .cd-num {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--amber);
+      line-height: 1.1;
+    }
+    .cd-lbl {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-subtle);
+      margin-top: 3px;
+    }
+    .link-copy-box {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      background: var(--ivory-2);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-pill);
+      padding: 6px 6px 6px 14px;
+      margin: 12px 0 16px;
+    }
+    .link-copy-box span {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 0.78rem;
+      color: var(--teal);
+    }
+    .row-2-fields {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 860px) {
+      .public-canvas { padding: 20px 18px; border-radius: 22px; }
+      .apply-grid, .row-2-fields { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body data-slug="{{ slug }}">
+  <div class="public-wrap">
+    <div class="public-brand">
+      <a href="/" class="brand-wordmark">Acquarius Hire Gate</a>
+      <span style="font-size:0.78rem; opacity:0.85; font-weight:600;">Candidate Application</span>
+    </div>
+
+    <main class="public-canvas">
+      <!-- Loading State -->
+      <div id="loadingState" class="empty-state" style="padding:52px 16px;">
+        Loading job role details...
+      </div>
+
+      <!-- Not Found State -->
+      <div id="notFoundState" class="hidden" style="text-align:center; padding:44px 16px;">
+        <span class="badge badge-rose" style="margin-bottom:10px;">Link Unavailable</span>
+        <h1 class="section-title-lg" style="margin-bottom:8px;">Job role not found</h1>
+        <p class="section-sub">This application link may have changed or the company workspace is currently inactive.</p>
+      </div>
+
+      <!-- Main Apply Grid -->
+      <div id="applyView" class="apply-grid hidden">
+        <!-- Left: Role & JD Info -->
+        <div>
+          <div class="role-hero-band">
+            <div class="company-chip">
+              <img id="companyLogo" class="hidden" alt="Company logo" />
+              <span id="companyName">—</span>
+            </div>
+            <h1 id="roleTitle" style="margin:0 0 12px; font-size:1.75rem; line-height:1.18; letter-spacing:-0.03em;">—</h1>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <span id="roleStatusBadge" class="badge" style="background:rgba(255,255,255,0.22); color:#fff;">Open</span>
+              <span id="windowBadge" class="badge" style="background:rgba(255,255,255,0.22); color:#fff;">48h Screening Window</span>
+              <span id="qCountBadge" class="badge" style="background:rgba(255,255,255,0.22); color:#fff;">0 Custom Questions</span>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:16px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; flex-wrap:wrap;">
+              <h2 class="section-heading" style="margin:0;">Job Description</h2>
+              <a id="jdDownloadBtn" class="btn btn-teal btn-sm hidden" href="#" target="_blank">Download JD ↓</a>
+            </div>
+            <div id="jdText" class="jd-scroll">No written job description provided yet.</div>
+          </div>
+
+          <div class="card-ivory">
+            <strong style="font-size:0.86rem; display:block; margin-bottom:6px;">How the 48-hour screening works</strong>
+            <div class="hint" style="color:var(--ink-muted); font-size:0.82rem; line-height:1.55;">
+              1. Submit your profile and resume here.<br />
+              2. You'll receive a personal screening link valid for <strong id="windowHoursCopy">48</strong> hours.<br />
+              3. Complete the short AI interview before the timer expires to move to recruiter review.
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Form -->
+        <div class="card">
+          <h2 class="section-heading" style="margin-bottom:4px;">Submit Your Application</h2>
+          <p class="section-sub" style="margin-bottom:16px;">Fields marked * are required.</p>
+
+          <div id="closedAlert" class="alert alert-info hidden">
+            Applications are currently closed for this role.
+          </div>
+          <div id="applyError" class="alert alert-error hidden"></div>
+
+          <form id="applyForm" class="form-stack">
+            <div class="field">
+              <label class="label" for="full_name">Full Name *</label>
+              <input class="input" type="text" id="full_name" placeholder="e.g., Arjun Menon" minlength="2" required />
+            </div>
+
+            <div class="row-2-fields">
+              <div class="field">
+                <label class="label" for="email">Email *</label>
+                <input class="input" type="email" id="email" placeholder="arjun@example.com" required />
+              </div>
+              <div class="field">
+                <label class="label" for="phone">Phone *</label>
+                <input class="input" type="tel" id="phone" placeholder="+91 98765 43210" minlength="7" required />
+              </div>
+            </div>
+
+            <div class="row-2-fields">
+              <div class="field">
+                <label class="label" for="current_job_role">Current Role</label>
+                <input class="input" type="text" id="current_job_role" placeholder="e.g., Python Developer" />
+              </div>
+              <div class="field">
+                <label class="label" for="current_company">Current Company</label>
+                <input class="input" type="text" id="current_company" placeholder="e.g., Acme Tech" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="label">Resume (.pdf, .doc, .docx) *</label>
+              <label class="file-drop" for="resume">
+                <input type="file" id="resume" accept=".pdf,.doc,.docx" required />
+                <strong id="resumeLabel">Click to upload your resume</strong>
+                <span>PDF, DOC, or DOCX • Max 10 MB</span>
+              </label>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full" id="submitBtn">Submit &amp; Get Screening Link →</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Success State -->
+      <div id="successView" class="hidden" style="max-width:560px; margin:10px auto; text-align:center;">
+        <span class="badge badge-sage" style="margin-bottom:12px;">✓ Application Received</span>
+        <h1 class="section-title-lg" style="margin-bottom:8px;">You're invited to screen, <span id="succName"></span></h1>
+        <p class="section-sub">
+          Complete your AI screening for <strong id="succRole"></strong> at <strong id="succCompany"></strong> before <strong id="succExpiry"></strong>.
+        </p>
+
+        <div class="countdown-strip">
+          <div class="cd-box"><div class="cd-num" id="cdHours">48</div><div class="cd-lbl">Hours</div></div>
+          <div class="cd-box"><div class="cd-num" id="cdMins">00</div><div class="cd-lbl">Minutes</div></div>
+          <div class="cd-box"><div class="cd-num" id="cdSecs">00</div><div class="cd-lbl">Seconds</div></div>
+        </div>
+
+        <div class="card-ivory" style="text-align:left; margin-bottom:16px;">
+          <div class="label">Your private 48-hour screening link (save this)</div>
+          <div class="link-copy-box">
+            <span id="succLinkText">—</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="copyGateBtn">Copy</button>
+          </div>
+          <div class="hint">Applied at: <strong id="succApplied">—</strong></div>
+        </div>
+
+        <a id="openGateBtn" href="#" class="btn btn-primary btn-full">Open Screening Gate →</a>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    const SLUG = document.body.dataset.slug;
+    const MAX_BYTES = 10 * 1024 * 1024;
+    let countdownTimer = null;
+
+    function toast(title, sub = "", isError = false) {
+      const box = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      el.className = `toast ${isError ? "toast-error" : ""}`;
+      el.innerHTML = `<span class="toast-icon">${isError ? "!" : "✓"}</span><div><div class="toast-title"></div><div class="toast-sub"></div></div>`;
+      el.querySelector(".toast-title").textContent = title;
+      if (sub) el.querySelector(".toast-sub").textContent = sub;
+      else el.querySelector(".toast-sub").remove();
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    function showError(msg) {
+      const el = document.getElementById("applyError");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+
+    function startCountdown(remainingSeconds) {
+      const deadlineMs = Date.now() + Math.max(0, Number(remainingSeconds || 0)) * 1000;
+      const tick = () => {
+        const left = Math.max(0, Math.floor((deadlineMs - Date.now()) / 1000));
+        const h = Math.floor(left / 3600);
+        const m = Math.floor((left % 3600) / 60);
+        const s = left % 60;
+        document.getElementById("cdHours").textContent = String(h).padStart(2, "0");
+        document.getElementById("cdMins").textContent = String(m).padStart(2, "0");
+        document.getElementById("cdSecs").textContent = String(s).padStart(2, "0");
+        if (left <= 0 && countdownTimer) clearInterval(countdownTimer);
+      };
+      tick();
+      countdownTimer = setInterval(tick, 1000);
+    }
+
+    document.getElementById("resume").addEventListener("change", (e) => {
+      const f = e.target.files?.[0];
+      const lbl = document.getElementById("resumeLabel");
+      if (!f) {
+        lbl.textContent = "Click to upload your resume";
+        return;
+      }
+      const mb = (f.size / (1024 * 1024)).toFixed(2);
+      lbl.textContent = `${f.name} (${mb} MB)`;
+    });
+
+    async function loadRole() {
+      try {
+        const res = await fetch(`/api/apply/${encodeURIComponent(SLUG)}`);
+        if (!res.ok) {
+          document.getElementById("loadingState").classList.add("hidden");
+          document.getElementById("notFoundState").classList.remove("hidden");
+          return;
+        }
+        const role = await res.json();
+        document.title = `Apply — ${role.title} | ${role.company_name} — Acquarius Hire Gate`;
+        document.getElementById("companyName").textContent = role.company_name;
+        document.getElementById("roleTitle").textContent = role.title;
+        document.getElementById("windowBadge").textContent = `${role.invite_window_hours}h Screening Window`;
+        document.getElementById("windowHoursCopy").textContent = role.invite_window_hours;
+        document.getElementById("qCountBadge").textContent = `${role.custom_question_count} Custom Question${role.custom_question_count === 1 ? "" : "s"}`;
+
+        if (role.company_logo_url) {
+          const img = document.getElementById("companyLogo");
+          img.src = role.company_logo_url;
+          img.classList.remove("hidden");
+        }
+        if (role.jd_text) {
+          document.getElementById("jdText").textContent = role.jd_text;
+        }
+        if (role.has_jd_file && role.jd_download_url) {
+          const dl = document.getElementById("jdDownloadBtn");
+          dl.href = role.jd_download_url;
+          dl.classList.remove("hidden");
+        }
+        if (!role.is_open) {
+          document.getElementById("roleStatusBadge").textContent = "Closed";
+          document.getElementById("closedAlert").classList.remove("hidden");
+          document.getElementById("submitBtn").disabled = true;
+          document.getElementById("submitBtn").textContent = "Applications Closed";
+        }
+
+        document.getElementById("loadingState").classList.add("hidden");
+        document.getElementById("applyView").classList.remove("hidden");
+      } catch {
+        document.getElementById("loadingState").textContent = "Network error while loading role details.";
+      }
+    }
+
+    document.getElementById("applyForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      document.getElementById("applyError").classList.add("hidden");
+
+      const fileInput = document.getElementById("resume");
+      const file = fileInput.files?.[0];
+      if (!file) return showError("Please attach your resume (.pdf, .doc, or .docx).");
+      if (file.size > MAX_BYTES) return showError("Resume exceeds the 10 MB limit.");
+
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = true;
+      btn.textContent = "Submitting...";
+
+      const fd = new FormData();
+      fd.append("full_name", document.getElementById("full_name").value.trim());
+      fd.append("email", document.getElementById("email").value.trim());
+      fd.append("phone", document.getElementById("phone").value.trim());
+      fd.append("current_job_role", document.getElementById("current_job_role").value.trim());
+      fd.append("current_company", document.getElementById("current_company").value.trim());
+      fd.append("resume", file);
+
+      try {
+        const res = await fetch(`/api/apply/${encodeURIComponent(SLUG)}`, { method: "POST", body: fd });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showError(data.detail || "Could not submit your application.");
+          return;
+        }
+
+        const fullGateUrl = `${window.location.origin}${data.interview_path}`;
+        document.getElementById("succName").textContent = data.full_name;
+        document.getElementById("succRole").textContent = data.role_title;
+        document.getElementById("succCompany").textContent = data.company_name;
+        document.getElementById("succExpiry").textContent = data.expires_at_ist || "48 hours from now";
+        document.getElementById("succApplied").textContent = data.applied_at_ist || "Just now";
+        document.getElementById("succLinkText").textContent = fullGateUrl;
+        document.getElementById("openGateBtn").href = data.interview_path;
+
+        document.getElementById("copyGateBtn").onclick = () => {
+          navigator.clipboard?.writeText(fullGateUrl).then(
+            () => toast("Link copied", "Keep it safe until you finish screening."),
+            () => toast("Copy manually", fullGateUrl)
+          );
+        };
+
+        document.getElementById("applyView").classList.add("hidden");
+        document.getElementById("successView").classList.remove("hidden");
+        startCountdown(data.remaining_seconds);
+      } catch {
+        showError("Network error. Please try again.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Submit & Get Screening Link →";
+      }
+    });
+
+    loadRole();
+  </script>
+</body>
+</html>
