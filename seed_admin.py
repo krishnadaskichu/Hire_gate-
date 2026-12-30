@@ -1,11 +1,16 @@
 import getpass
 import sys
+from sqlalchemy import inspect
+import app.models  # noqa: F401
 from app.auth import hash_password
-from app.database import SessionLocal
+from app.database import Base, SessionLocal, engine
 from app.models import AuditLog, User
 
 
 def seed_super_admin() -> None:
+    Base.metadata.create_all(bind=engine)
+    print("Tables ready:", inspect(engine).get_table_names())
+
     db = SessionLocal()
     try:
         user_id = "super_admin"
