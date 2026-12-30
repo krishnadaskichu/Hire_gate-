@@ -12,3 +12,4 @@ python-jose[cryptography]
 python-multipart
 jinja2
 google-genai
+psycopg[binary]
