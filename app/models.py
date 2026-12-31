@@ -15,7 +15,6 @@ from sqlalchemy import (
     UniqueConstraint,
     func,
 )
-from sqlalchemy.dialects.mysql import LONGTEXT
 from sqlalchemy.orm import relationship
 from app.database import Base
 
@@ -64,7 +63,7 @@ class JobRole(Base):
     company_id = Column(CHAR(36), ForeignKey("companies.id", ondelete="CASCADE"), nullable=False)
     title = Column(String(255), nullable=False)
     slug = Column(String(255), nullable=False, unique=True)
-    jd_text = Column(LONGTEXT, nullable=True)
+    jd_text = Column(Text, nullable=True)
     jd_file_url = Column(Text, nullable=True)
     custom_questions = Column(JSON, default=list)
     is_open = Column(Boolean, default=True)
@@ -176,7 +175,7 @@ class EmailTemplate(Base):
     company_id = Column(CHAR(36), ForeignKey("companies.id", ondelete="CASCADE"), nullable=False)
     template_type = Column(Enum("INVITE", "REMINDER", "SELECTION", "REJECTION", name="template_type_enum"), nullable=False)
     subject = Column(String(255), nullable=False)
-    body_html = Column(LONGTEXT, nullable=False)
+    body_html = Column(Text, nullable=False)
     cc_emails = Column(JSON, default=list)
     updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())
 
